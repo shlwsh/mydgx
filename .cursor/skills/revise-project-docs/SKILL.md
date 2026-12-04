@@ -33,6 +33,7 @@ description: >-
 | 桌面、输入法、截图、WSL/Docker、Cursor 客户端 | `docs-md/workstation/` |
 | 汇报、讨论稿、演示大纲 | `docs-md/reports/` |
 | 论文写作 | `docs-md/academia/` |
+| 本仓库开发环境 | `docs-md/dev/` |
 
 归档路径保留移动前的相对路径，例如 `docs-md/gateway/主题.md` 归档为 `docs-md/archive/docs-md/gateway/主题.md`。配图跟所属汇报放在同一分类目录下。
 
