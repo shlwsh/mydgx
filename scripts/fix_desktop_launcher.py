@@ -20,7 +20,7 @@ scripts/fix_desktop_launcher.py - 通用桌面项（启动器）图标修复工�
 
     # 仅重建图标（图标名查不到、Dock 显示灰块时）
     .venv/bin/python scripts/fix_desktop_launcher.py --desktop antigravity-ide.desktop \
-        --icon-master install/assets/antigravity-ide.png
+        --icon-master scripts/assets/antigravity-ide.png
 
     # 应用未运行、需要手工指定 WM_CLASS 时
     .venv/bin/python scripts/fix_desktop_launcher.py --desktop yunshu.desktop \

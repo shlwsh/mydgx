@@ -5,7 +5,7 @@ scripts/desktop_common.py - 桌面项/图标修复公共模块
 
 被以下工具复用：
     scripts/fix_desktop_launcher.py   通用桌面项修复（StartupWMClass、图标重建）
-    install/install_antigravity.py    Antigravity 系列应用安装脚本
+    scripts/install_antigravity.py    Antigravity 系列应用安装脚本
 
 职责：
     * sudo 口令读取（.env 的 LOCAL_SUDO_PASS / NODE123_RDP_PASS / SSH_NODE123_PASS）
