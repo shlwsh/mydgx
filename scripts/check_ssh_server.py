@@ -32,7 +32,14 @@ PROGRAM_DATA = Path(os.environ.get("ProgramData", r"C:\ProgramData"))
 SSH_DIR = PROGRAM_DATA / "ssh"
 SSHD_CONFIG = SSH_DIR / "sshd_config"
 ADMIN_KEYS = SSH_DIR / "administrators_authorized_keys"
-SSHD_EXE = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "OpenSSH" / "sshd.exe"
+SSHD_EXE_CANDIDATES = (
+    Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "OpenSSH" / "sshd.exe",
+    Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "OpenSSH" / "sshd.exe",
+)
+SSHD_EXE = next(
+    (candidate for candidate in SSHD_EXE_CANDIDATES if candidate.exists()),
+    SSHD_EXE_CANDIDATES[1],
+)
 
 # 判定为“本机接入地址”时排除的网段：198.18.0.0/15 为 CuteCloud 代理虚拟网段
 EXCLUDED_NETWORKS = (ipaddress.ip_network("198.18.0.0/15"),)
@@ -186,6 +193,23 @@ def check_firewall(port: int) -> CheckResult:
     return CheckResult("防火墙规则", True, f"已放行入站：{summary}")
 
 
+def parse_config_file() -> dict[str, str]:
+    """按 sshd_config 文本解析首个 Match 之前的指令（非管理员无法执行 sshd -T 时使用）。"""
+    values: dict[str, str] = {}
+    if not SSHD_CONFIG.exists():
+        return values
+    for raw in SSHD_CONFIG.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.lower().startswith("match"):
+            break
+        parts = line.split(None, 1)
+        if len(parts) == 2:
+            values.setdefault(parts[0].lower(), parts[1].strip())
+    return values
+
+
 def check_sshd_config() -> tuple[CheckResult, dict[str, str]]:
     if not SSHD_CONFIG.exists():
         return CheckResult("sshd 配置", False, f"配置文件不存在：{SSHD_CONFIG}"), {}
@@ -205,11 +229,22 @@ def check_sshd_config() -> tuple[CheckResult, dict[str, str]]:
         return CheckResult("sshd 配置", False, f"读取生效配置失败：{exc}"), {}
 
     if completed.returncode != 0:
-        return CheckResult(
-            "sshd 配置",
-            False,
-            f"配置校验失败：{(completed.stderr or completed.stdout).strip()}",
-        ), {}
+        detail = (completed.stderr or completed.stdout).strip()
+        if "no hostkeys available" in detail.lower():
+            # 主机密钥仅管理员/SYSTEM 可读，非管理员执行 sshd -T 必然失败，退化为解析配置文件
+            values = parse_config_file()
+            watched = ("port", "passwordauthentication", "pubkeyauthentication")
+            summary = "，".join(f"{key}={values.get(key, '未设置')}" for key in watched)
+            return (
+                CheckResult(
+                    "sshd 配置",
+                    True,
+                    f"{summary}（非管理员无法执行 sshd -T，按配置文件解析）",
+                    critical=False,
+                ),
+                values,
+            )
+        return CheckResult("sshd 配置", False, f"配置校验失败：{detail}"), {}
 
     effective: dict[str, str] = {}
     for line in completed.stdout.splitlines():
