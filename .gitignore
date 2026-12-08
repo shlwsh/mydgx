@@ -23,6 +23,7 @@ __pycache__/
 *.mobaconf
 
 # 系统与编辑器缓存
+.cache/
 .DS_Store
 */.DS_Store
 

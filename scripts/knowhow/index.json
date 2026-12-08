@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "description": "本仓库可复用技巧索引。开工前先 search，命中后读现行文档、优先用脚本；索引命令：python3 scripts/knowhow/knowhow.py search <关键词>",
   "entries": [
     {
@@ -194,6 +194,18 @@
       "usage": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple",
       "updated": "2026-12-04",
       "verified_on": ["cube-f22b"]
+    },
+    {
+      "id": "qwen4-lan-serving",
+      "title": "Qwen4 单机视觉服务接入与运维",
+      "category": "inference",
+      "triggers": ["qwen4", "Qwen4", "35b-a3b", "视觉", "图片解析", "视频解析", "多模态", "ollama", "11435", "内网访问", "qwen4-media-vision", "/api/ps", "413", "NO_PROXY"],
+      "summary": "cube-0137 单机服务，按客户端网段选 172.19.49.159 或 192.168.100.11 的 11435 端口；先绕代理。常驻看 /api/ps 的 expires_at。调优靠 KEEP_ALIVE=-1、NUM_PARALLEL=2、Flash Attention 与 q8_0 KV；图片先缩到长边 1280 px，413 时核对 64m 上限。",
+      "doc": "docs-md/inference/Qwen4-35B-A3B内网访问与运维手册_v1.1_20261209.md",
+      "scripts": [".agents/skills/qwen4-media-vision/scripts/qwen4_media_vision.py"],
+      "usage": "python3 .agents/skills/qwen4-media-vision/scripts/qwen4_media_vision.py --check --auto-endpoint",
+      "updated": "2026-12-09",
+      "verified_on": ["cube-0137"]
     }
   ]
 }
