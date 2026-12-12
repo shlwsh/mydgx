@@ -7,205 +7,416 @@
       "id": "flameshot-install",
       "title": "本机截图工具 Flameshot 部署",
       "category": "workstation",
-      "triggers": ["截图", "截屏", "screenshot", "flameshot", "gnome-screenshot", "PrtScr", "Ctrl+Alt+S", "快捷键", "ESM 404"],
+      "triggers": [
+        "截图",
+        "截屏",
+        "screenshot",
+        "flameshot",
+        "gnome-screenshot",
+        "PrtScr",
+        "Ctrl+Alt+S",
+        "快捷键",
+        "ESM 404"
+      ],
       "summary": "XRDP + GNOME 46 用 Flameshot；先 apt-get update 解决 ESM 源 Qt5 404；flameshot.ini 不能写 copyPath（否则报 Unrecognized setting 且 full 卡住）；gnome-screenshot 被 nvidia-system-station(-apps) 依赖时不要卸载；快捷键用 GTK 格式 <Primary><Alt>s。",
       "doc": "docs-md/workstation/本机截图工具Flameshot部署说明_v1.1_20261208.md",
-      "scripts": ["scripts/workstation/install_flameshot.py"],
+      "scripts": [
+        "scripts/workstation/install_flameshot.py"
+      ],
       "usage": "python3 scripts/workstation/install_flameshot.py apply --dry-run   # 预演；确认后去掉 --dry-run",
       "updated": "2026-12-08",
-      "verified_on": ["cube-f22b", "cube-fe5e"]
+      "verified_on": [
+        "cube-f22b",
+        "cube-fe5e"
+      ]
     },
     {
       "id": "desktop-launcher",
       "title": "桌面图标与启动器修复",
       "category": "workstation",
-      "triggers": ["桌面图标", "启动器", "Dock", "应用面板", "StartupWMClass", "desktop 文件", "图标丢失", "WM_CLASS"],
+      "triggers": [
+        "桌面图标",
+        "启动器",
+        "Dock",
+        "应用面板",
+        "StartupWMClass",
+        "desktop 文件",
+        "图标丢失",
+        "WM_CLASS"
+      ],
       "summary": "三类原因：主题里缺对应尺寸、窗口 WM_CLASS 对不上桌面项、应用已在 Dock 收藏所以不出现在面板。用户级覆盖项放 ~/.local/share/applications。",
       "doc": "docs-md/workstation/工作站桌面图标与启动器修复方案_v1.0_20261120.md",
-      "scripts": ["scripts/desktop_common.py", "scripts/check_desktop_launchers.py", "scripts/fix_desktop_launcher.py"],
+      "scripts": [
+        "scripts/desktop_common.py",
+        "scripts/check_desktop_launchers.py",
+        "scripts/fix_desktop_launcher.py"
+      ],
       "usage": "python3 scripts/check_desktop_launchers.py && python3 scripts/fix_desktop_launcher.py -h",
       "updated": "2026-11-20",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "chinese-input",
       "title": "中文输入法与 IBus 修复",
       "category": "workstation",
-      "triggers": ["输入法", "IBus", "五笔", "中文", "吞英文", "Ctrl+Space", "fcitx"],
+      "triggers": [
+        "输入法",
+        "IBus",
+        "五笔",
+        "中文",
+        "吞英文",
+        "Ctrl+Space",
+        "fcitx"
+      ],
       "summary": "先确认诊断命令打到当前图形会话；Ctrl+Space 需要单独绑定；五笔中文模式会吞 ASCII；桌面项 Exec 里注入 IBus 环境，而不是只改终端变量。",
       "doc": "docs-md/workstation/工作站中文输入法与IBus修复方案_v1.0_20261120.md",
       "scripts": [],
       "usage": "",
       "updated": "2026-11-20",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "antigravity-install",
       "title": "Antigravity 安装与重装",
       "category": "workstation",
-      "triggers": ["Antigravity", "安装", "重装", "图标", "启动器"],
-      "summary": "安装脚本 scripts/install_antigravity.py；图标母版在 scripts/assets/；多尺寸图标只放 hicolor 已登记的尺寸。",
-      "doc": "docs-md/workstation/Antigravity_安装与重装说明.md",
-      "scripts": ["scripts/install_antigravity.py", "scripts/desktop_common.py"],
+      "triggers": [
+        "Antigravity",
+        "安装",
+        "重装",
+        "图标",
+        "启动器"
+      ],
+      "summary": "安装脚本 scripts/install_antigravity.py；图标母版在 scripts/assets/。桌面应用 version 文件常驻 44.9.1，判断新包看 app.asar 哈希。",
+      "doc": "docs-md/workstation/Antigravity_安装与重装说明_v1.3_20261209.md",
+      "scripts": [
+        "scripts/install_antigravity.py",
+        "scripts/desktop_common.py"
+      ],
       "usage": "python3 scripts/install_antigravity.py -h",
-      "updated": "2026-11-20",
-      "verified_on": ["cube-f22b"]
+      "updated": "2026-12-09",
+      "verified_on": [
+        "cube-f22b",
+        "cube-fe5e"
+      ]
     },
     {
       "id": "cursor-proxy",
       "title": "Cursor 连不上（代理端口失效）",
       "category": "workstation",
-      "triggers": ["Cursor", "连不上", "代理", "proxy", "http.proxy"],
+      "triggers": [
+        "Cursor",
+        "连不上",
+        "代理",
+        "proxy",
+        "http.proxy"
+      ],
       "summary": "先看 Cursor 的 http.proxy 是否指向已失效端口；端口换了就同步改，别在客户端里留旧代理。",
       "doc": "docs-md/workstation/故障处理记录_20260910_Cursor连接错误_代理端口失效.md",
       "scripts": [],
       "usage": "",
       "updated": "2026-09-10",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "chrome-external-dns",
       "title": "Chrome 打不开 Google 等外网站点（云枢 DNS 与 Clash 冲突）",
       "category": "workstation",
-      "triggers": ["Chrome", "打不开", "外网", "Google", "DNS", "DNS 污染", "resolv.conf", "云枢", "yunshu", "DoH", "fake-ip", "198.18", "ERR_NAME_NOT_RESOLVED", "ERR_CONNECTION_CLOSED"],
+      "triggers": [
+        "Chrome",
+        "打不开",
+        "外网",
+        "Google",
+        "DNS",
+        "DNS 污染",
+        "resolv.conf",
+        "云枢",
+        "yunshu",
+        "DoH",
+        "fake-ip",
+        "198.18",
+        "ERR_NAME_NOT_RESOLVED",
+        "ERR_CONNECTION_CLOSED"
+      ],
       "summary": "云枢（yunshu）准入客户端把 /etc/resolv.conf 固定到它的 TUN 地址 10.251.1.1，该路径不返回 Clash fake-ip，而是真实且可能被污染的 IP；其 ia_fake_cidr=198.18.0.0/16 又与 Clash fake-ip 同段。2026-12-08 已把 Clash fake-ip 段改到 198.20.0.0/16（merge 配置 + runtime，重启核心）。手改 resolv.conf 会被云枢几秒内改回；curl 用 CONNECT 传域名由代理端解析，不能证明本机解析正常。",
       "doc": "docs-md/workstation/故障处理记录_20261208_cube-f22b_Chrome外网访问失败_云枢DNS与Clash冲突.md",
       "scripts": [],
       "usage": "",
       "updated": "2026-12-08",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "workstation-client-env",
       "title": "工作站客户端与运行环境修复（Chromium / Cursor 中文 / dsh）",
       "category": "workstation",
-      "triggers": ["Chromium", "snap", "AppArmor", "不能上网", "不能输中文", "DEEPSEEK_BASE_URL", "dsh"],
+      "triggers": [
+        "Chromium",
+        "snap",
+        "AppArmor",
+        "不能上网",
+        "不能输中文",
+        "DEEPSEEK_BASE_URL",
+        "dsh"
+      ],
       "summary": "Chromium（snap）不能出网先查 AppArmor 是否与当前 NVIDIA HWE 内核不匹配；DEEPSEEK_BASE_URL 是 bootstrap-only，不能进仓库 .env。",
       "doc": "docs-md/workstation/工作站客户端与运行环境修复方案_v1.0_20261120.md",
-      "scripts": ["scripts/check_env_vars.py"],
+      "scripts": [
+        "scripts/check_env_vars.py"
+      ],
       "usage": "python3 scripts/check_env_vars.py -h",
       "updated": "2026-11-20",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "rdp-connect",
       "title": "远程桌面连接与运维（xrdp + X11）",
       "category": "remote-desktop",
-      "triggers": ["远程桌面", "RDP", "xrdp", "黑屏", "卡顿", "连接", "Node123"],
+      "triggers": [
+        "远程桌面",
+        "RDP",
+        "xrdp",
+        "黑屏",
+        "卡顿",
+        "连接",
+        "Node123"
+      ],
       "summary": "现行引擎是 xrdp + X11，三通道自动选择；日常连接用 rdp_connect.py，服务异常用 rdp_service_repair.py。",
       "doc": "docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_20261107_v4.md",
-      "scripts": ["scripts/rdp_connect.py", "scripts/rdp_service_repair.py"],
+      "scripts": [
+        "scripts/rdp_connect.py",
+        "scripts/rdp_service_repair.py"
+      ],
       "usage": "python3 scripts/rdp_connect.py -h",
       "updated": "2026-12-04",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "rdp-residual-session",
       "title": "RDP 登录后立即断开 / 残留会话",
       "category": "remote-desktop",
-      "triggers": ["RDP 断开", "登录闪退", "残留会话", "Session manager already running", "loginctl"],
+      "triggers": [
+        "RDP 断开",
+        "登录闪退",
+        "残留会话",
+        "Session manager already running",
+        "loginctl"
+      ],
       "summary": "先查 logind 里的旧 X11 会话并用 loginctl terminate-session 结束，再重启 xrdp；不要只重置会话。",
       "doc": "docs-md/remote-desktop/Node123远程桌面残留会话修复说明_v1.0_20261204.md",
-      "scripts": ["scripts/rdp_session_reset.py", "scripts/rdp_service_repair.py"],
+      "scripts": [
+        "scripts/rdp_session_reset.py",
+        "scripts/rdp_service_repair.py"
+      ],
       "usage": "python3 scripts/rdp_session_reset.py -h && python3 scripts/rdp_service_repair.py -h",
       "updated": "2026-12-04",
-      "verified_on": ["cube-fe5e"]
+      "verified_on": [
+        "cube-fe5e"
+      ]
     },
     {
       "id": "ssh-node123",
       "title": "SSH 进 Node123",
       "category": "ssh",
-      "triggers": ["SSH", "node123", "cube-fe5e", "私钥", "登录"],
+      "triggers": [
+        "SSH",
+        "node123",
+        "cube-fe5e",
+        "私钥",
+        "登录"
+      ],
       "summary": "别名 node123；私钥只留在本机 ~/.ssh，不写入仓库。",
       "doc": "docs-md/ssh/Node123-SSH连接说明.md",
       "scripts": [],
       "usage": "",
       "updated": "2026-11-28",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "ssh-shl-work",
       "title": "本机 SSH 服务与 shl-work 访问",
       "category": "ssh",
-      "triggers": ["SSH 服务", "shl-work", "bot 账号", "Tailscale", "sshd_config"],
+      "triggers": [
+        "SSH 服务",
+        "shl-work",
+        "bot 账号",
+        "Tailscale",
+        "sshd_config"
+      ],
       "summary": "账号 bot；优先 Tailscale 100.100.194.125；改 sshd_config 后先 sshd -t 校验再重启。",
       "doc": "docs-md/ssh/48节点-shl-work-SSH访问说明_v1.0_20261128.md",
-      "scripts": ["scripts/check_ssh_server.py", "scripts/enable_ssh_bot_user.py"],
+      "scripts": [
+        "scripts/check_ssh_server.py",
+        "scripts/enable_ssh_bot_user.py"
+      ],
       "usage": "python3 scripts/check_ssh_server.py -h",
       "updated": "2026-11-28",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "wsl-docker-remote",
       "title": "远程操作 Windows 上的 Docker / 进入 WSL",
       "category": "workstation",
-      "triggers": ["WSL", "Docker", "2375", "Windows", "远程访问"],
+      "triggers": [
+        "WSL",
+        "Docker",
+        "2375",
+        "Windows",
+        "远程访问"
+      ],
       "summary": "SSH 到 Windows 后可直接用 docker；2375 只绑回环，不要对外暴露。",
       "doc": "docs-md/workstation/WSL与Docker远程访问操作说明_v1.0_20261128.md",
       "scripts": [],
       "usage": "",
       "updated": "2026-11-28",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "litellm-client",
       "title": "接入 LiteLLM 网关（opencode / Claude Code / 客户端）",
       "category": "gateway",
-      "triggers": ["LiteLLM", "网关", "opencode", "Claude Code", "虚拟 key", "模型别名", "4000"],
+      "triggers": [
+        "LiteLLM",
+        "网关",
+        "opencode",
+        "Claude Code",
+        "虚拟 key",
+        "模型别名",
+        "4000"
+      ],
       "summary": "客户端只走 LiteLLM；用虚拟 key；编程用 coding 别名；改完配置重启 litellm 与 litellm-https。",
       "doc": "docs-md/gateway/LiteLLM网关连接使用手册_v2.0_20260910.md",
-      "scripts": ["scripts/configure_opencode.py"],
+      "scripts": [
+        "scripts/configure_opencode.py"
+      ],
       "usage": "python3 scripts/configure_opencode.py -h",
       "updated": "2026-09-10",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "cluster-ops",
       "title": "双机推理集群启停与巡检",
       "category": "inference",
-      "triggers": ["集群", "启停", "vLLM", "看状态", "Rank0", "Rank1", "watchdog"],
+      "triggers": [
+        "集群",
+        "启停",
+        "vLLM",
+        "看状态",
+        "Rank0",
+        "Rank1",
+        "watchdog"
+      ],
       "summary": "先 Rank1、后 Rank0 恢复；停止时避免开机自启把服务拉起来；巡检看内存、容器、LiteLLM 和 watchdog。",
       "doc": "docs-md/inference/LiteLLM网关与双机集群配置说明_20260910.md",
-      "scripts": ["scripts/check_status.py", "scripts/cluster_start.py", "scripts/cluster_stop.py"],
+      "scripts": [
+        "scripts/check_status.py",
+        "scripts/cluster_start.py",
+        "scripts/cluster_stop.py"
+      ],
       "usage": "python3 scripts/check_status.py",
       "updated": "2026-09-10",
-      "verified_on": ["cube-f22b", "cube-0137"]
+      "verified_on": [
+        "cube-f22b",
+        "cube-0137"
+      ]
     },
     {
       "id": "inference-troubleshoot",
       "title": "网关 500 / 双机建不起来 / RoCE GID",
       "category": "inference",
-      "triggers": ["网关 500", "建不起来", "GID", "RoCE", "RoCEv2", "NCCL", "vLLM 起不来"],
+      "triggers": [
+        "网关 500",
+        "建不起来",
+        "GID",
+        "RoCE",
+        "RoCEv2",
+        "NCCL",
+        "vLLM 起不来"
+      ],
       "summary": "启动前按 sysfs 对 RoCEv2 IPv4 GID，两机 index 可以不同；先把容器退出与内存余量看清楚，再怀疑 watchdog。",
       "doc": "docs-md/inference/故障处理记录_20260902_LiteLLM后端vLLM-RoCE修复.md",
-      "scripts": ["scripts/check_status.py"],
+      "scripts": [
+        "scripts/check_status.py"
+      ],
       "usage": "python3 scripts/check_status.py",
       "updated": "2026-09-10",
-      "verified_on": ["cube-f22b", "cube-0137"]
+      "verified_on": [
+        "cube-f22b",
+        "cube-0137"
+      ]
     },
     {
       "id": "dev-env",
       "title": "本仓库开发环境（虚拟环境与依赖）",
       "category": "dev",
-      "triggers": ["虚拟环境", "venv", "依赖", "pip", "requirements", ".env", "python"],
+      "triggers": [
+        "虚拟环境",
+        "venv",
+        "依赖",
+        "pip",
+        "requirements",
+        ".env",
+        "python"
+      ],
       "summary": "项目根目录独立 .venv；新增第三方库必须登记 requirements.txt；凭证只从 .env 或系统环境变量读取；临时文件放 temp/。",
       "doc": "docs-md/dev/开发环境部署手册_v1.0_20261204.md",
-      "scripts": ["scripts/env_helper.py"],
+      "scripts": [
+        "scripts/env_helper.py"
+      ],
       "usage": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple",
       "updated": "2026-12-04",
-      "verified_on": ["cube-f22b"]
+      "verified_on": [
+        "cube-f22b"
+      ]
     },
     {
       "id": "qwen4-lan-serving",
       "title": "Qwen4 单机视觉服务接入与运维",
       "category": "inference",
-      "triggers": ["qwen4", "Qwen4", "35b-a3b", "视觉", "图片解析", "视频解析", "多模态", "ollama", "11435", "内网访问", "qwen4-media-vision", "/api/ps", "413", "NO_PROXY"],
+      "triggers": [
+        "qwen4",
+        "Qwen4",
+        "35b-a3b",
+        "视觉",
+        "图片解析",
+        "视频解析",
+        "多模态",
+        "ollama",
+        "11435",
+        "内网访问",
+        "qwen4-media-vision",
+        "/api/ps",
+        "413",
+        "NO_PROXY"
+      ],
       "summary": "cube-0137 单机服务，按客户端网段选 172.19.49.159 或 192.168.100.11 的 11435 端口；先绕代理。常驻看 /api/ps 的 expires_at。调优靠 KEEP_ALIVE=-1、NUM_PARALLEL=2、Flash Attention 与 q8_0 KV；图片先缩到长边 1280 px，413 时核对 64m 上限。",
       "doc": "docs-md/inference/Qwen4-35B-A3B内网访问与运维手册_v1.1_20261209.md",
-      "scripts": [".agents/skills/qwen4-media-vision/scripts/qwen4_media_vision.py"],
+      "scripts": [
+        ".agents/skills/qwen4-media-vision/scripts/qwen4_media_vision.py"
+      ],
       "usage": "python3 .agents/skills/qwen4-media-vision/scripts/qwen4_media_vision.py --check --auto-endpoint",
       "updated": "2026-12-09",
-      "verified_on": ["cube-0137"]
+      "verified_on": [
+        "cube-0137"
+      ]
     }
   ]
 }

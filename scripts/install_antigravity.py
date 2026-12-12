@@ -17,7 +17,7 @@
     .venv/bin/python scripts/install_antigravity.py --app ide --tarball "$HOME/Downloads/Antigravity IDE.tar.gz"
     .venv/bin/python scripts/install_antigravity.py --app app --tarball "$HOME/Downloads/Antigravity (1).tar.gz"
     .venv/bin/python scripts/install_antigravity.py --app app --check
-详细说明见 `docs-md/workstation/Antigravity_安装与重装说明.md`。
+详细说明见 `docs-md/workstation/Antigravity_安装与重装说明_v1.3_20261209.md`。
 """
 
 from __future__ import annotations
