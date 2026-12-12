@@ -1,34 +1,19 @@
 {
   "version": 1,
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "description": "本仓库可复用技巧索引。开工前先 search，命中后读现行文档、优先用脚本；索引命令：python3 scripts/knowhow/knowhow.py search <关键词>",
   "entries": [
     {
       "id": "flameshot-install",
       "title": "本机截图工具 Flameshot 部署",
       "category": "workstation",
-      "triggers": [
-        "截图",
-        "截屏",
-        "screenshot",
-        "flameshot",
-        "gnome-screenshot",
-        "PrtScr",
-        "Ctrl+Alt+S",
-        "快捷键",
-        "ESM 404"
-      ],
-      "summary": "XRDP + GNOME 46 用 Flameshot；先 apt-get update 解决 ESM 源 Qt5 404；flameshot.ini 不能写 copyPath（否则报 Unrecognized setting 且 full 卡住）；gnome-screenshot 被 nvidia-system-station(-apps) 依赖时不要卸载；快捷键用 GTK 格式 <Primary><Alt>s。",
-      "doc": "docs-md/workstation/本机截图工具Flameshot部署说明_v1.1_20261208.md",
-      "scripts": [
-        "scripts/workstation/install_flameshot.py"
-      ],
+      "triggers": ["截图", "截屏", "screenshot", "flameshot", "gnome-screenshot", "PrtScr", "Ctrl+Alt+S", "快捷键", "ESM 404"],
+      "summary": "XRDP + GNOME 46 用 Flameshot；ESM 源 Qt5 404 先 apt-get update（install_flameshot.py apply 会自动重试）；flameshot.ini 不能写 copyPath（否则报 Unrecognized setting 且 full 卡住）；gnome-screenshot 被 nvidia-system-station(-apps) 依赖时不要卸载；快捷键用 GTK 格式 <Primary><Alt>s。",
+      "doc": "docs-md/workstation/本机截图工具Flameshot部署说明_v1.2_20261208.md",
+      "scripts": ["scripts/workstation/install_flameshot.py"],
       "usage": "python3 scripts/workstation/install_flameshot.py apply --dry-run   # 预演；确认后去掉 --dry-run",
       "updated": "2026-12-08",
-      "verified_on": [
-        "cube-f22b",
-        "cube-fe5e"
-      ]
+      "verified_on": ["cube-0137", "cube-f22b", "cube-fe5e"]
     },
     {
       "id": "desktop-launcher",
@@ -362,6 +347,18 @@
         "cube-f22b",
         "cube-0137"
       ]
+    },
+    {
+      "id": "qwen4-ollama-deploy",
+      "title": "Qwen4 单机 Ollama 复刻部署（含 nginx 反代）",
+      "category": "inference",
+      "triggers": ["qwen4", "ollama", "11435", "模型卷", "GGUF", "ollama create", "nginx 反代", "node70", "复刻", "推理服务"],
+      "summary": "Qwen4 是本地 GGUF 建的 Ollama 模型，公共 registry 没有；换节点用 docker save 搬镜像、tar 流同步 qwen4-ollama-models 卷（约 35 GB），再用 qwen4-lan nginx 在 :11435 反代；ollama 镜像 entrypoint 是 /bin/ollama，传卷要 --entrypoint tar；起双机 vLLM 前先停 ollama 释放约 21 GB 统一内存。",
+      "doc": "docs-md/inference/Qwen4-Ollama单机部署与局域网反代说明_v1.0_20261210.md",
+      "scripts": ["scripts/deploy_qwen4_ollama.py"],
+      "usage": "python3 scripts/deploy_qwen4_ollama.py --target 192.168.100.10 --listen 172.19.50.70:11435 --listen 192.168.100.10:11435 --smoke-test",
+      "updated": "2026-12-10",
+      "verified_on": ["cube-0137", "cube-f22b"]
     },
     {
       "id": "dev-env",

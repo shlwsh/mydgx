@@ -4,7 +4,7 @@
 scripts/workstation/install_flameshot.py - Flameshot 截图工具部署、校验与回滚
 
 对应文档：
-    docs-md/workstation/本机截图工具Flameshot部署说明_v1.1_20261208.md
+    docs-md/workstation/本机截图工具Flameshot部署说明_v1.2_20261208.md
 
 子命令：
     check      只读检查当前状态（默认）
@@ -591,7 +591,7 @@ def cmd_rollback(target: Target, args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="部署并校验 Flameshot 截图工具（XRDP + GNOME on X11）。",
-        epilog="对应文档：docs-md/workstation/本机截图工具Flameshot部署说明_v1.1_20261208.md",
+        epilog="对应文档：docs-md/workstation/本机截图工具Flameshot部署说明_v1.2_20261208.md",
     )
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--user", help="桌面用户，默认当前用户或 SUDO_USER")
