@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-12",
   "description": "本仓库可复用技巧索引。开工前先 search，命中后读现行文档、优先用脚本；索引命令：python3 scripts/knowhow/knowhow.py search <关键词>",
   "entries": [
     {
@@ -210,23 +210,33 @@
       ]
     },
     {
-      "id": "ssh-node123",
-      "title": "SSH 进 Node123",
+      "id": "ssh-three-nodes",
+      "title": "SSH 进 Node70 / Node159 / Node123",
       "category": "ssh",
       "triggers": [
         "SSH",
+        "node70",
+        "node0",
+        "node159",
+        "node1",
         "node123",
+        "cube-f22b",
+        "cube-0137",
         "cube-fe5e",
         "私钥",
-        "登录"
+        "登录",
+        "winbot",
+        "dgxdeploy"
       ],
-      "summary": "别名 node123；私钥只留在本机 ~/.ssh，不写入仓库。",
-      "doc": "docs-md/ssh/Node123-SSH连接说明.md",
+      "summary": "别名 node70/node159/node123；办公网优先管理 IP，离开办公网用 -ts；口令查 .env，私钥只留本机 ~/.ssh。",
+      "doc": "docs-md/ssh/三工作站SSH访问手册_v1.1_20261212.md",
       "scripts": [],
-      "usage": "",
-      "updated": "2026-11-28",
+      "usage": "ssh node70; ssh node159; ssh node123",
+      "updated": "2026-12-12",
       "verified_on": [
-        "cube-f22b"
+        "cube-f22b",
+        "cube-0137",
+        "cube-fe5e"
       ]
     },
     {
