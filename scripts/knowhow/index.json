@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "description": "本仓库可复用技巧索引。开工前先 search，命中后读现行文档、优先用脚本；索引命令：python3 scripts/knowhow/knowhow.py search <关键词>",
   "entries": [
     {
@@ -75,14 +75,14 @@
         "图标",
         "启动器"
       ],
-      "summary": "安装脚本 scripts/install_antigravity.py；图标母版在 scripts/assets/。桌面应用 version 文件常驻 44.9.1，判断新包看 app.asar 哈希。",
-      "doc": "docs-md/workstation/Antigravity_安装与重装说明_v1.3_20261209.md",
+      "summary": "安装脚本 scripts/install_antigravity.py（仅标准库，无 .venv 时直接 python3）；图标母版在 scripts/assets/。桌面应用 version 文件常驻 44.9.1，判断新包看 app.asar 哈希；下载名带序号时用 --tarball 显式指定。第三方 Antigravity Tools 走 deb，用 apt-get install ./xxx.deb 装，数据在 ~/.antigravity_tools。",
+      "doc": "docs-md/workstation/Antigravity_安装与重装说明_v1.5_20261212.md",
       "scripts": [
         "scripts/install_antigravity.py",
         "scripts/desktop_common.py"
       ],
       "usage": "python3 scripts/install_antigravity.py -h",
-      "updated": "2026-12-09",
+      "updated": "2026-12-12",
       "verified_on": [
         "cube-f22b",
         "cube-fe5e"
@@ -424,6 +424,18 @@
       "verified_on": [
         "cube-0137"
       ]
+    },
+    {
+      "id": "chatgpt-upgrade",
+      "title": "ChatGPT 桌面应用升级与重启",
+      "category": "workstation",
+      "triggers": ["ChatGPT", "chatgpt", "升级", "桌面应用", "apt", "Codex", "26.1201.41126", "26.1209.32027"],
+      "summary": "官方 apt 源 persistent.oaistatic.com/codex-app-prod/linux/deb（仅 arm64）。先单独 apt-get update 刷官方源元数据再看候选，否则 apt-cache policy 可能还显示旧版本。apt-get download 留旧包后 sudo apt-get install ./…deb；装完运行进程仍是旧二进制，必须重启。XRDP 会话从 gnome-shell 的 /proc/<pid>/environ 取 DISPLAY（本机 :10.0），kill -TERM 后 setsid 重启。",
+      "doc": "docs-md/workstation/ChatGPT桌面应用升级说明_v1.1_20261213.md",
+      "scripts": [],
+      "usage": "apt-cache policy chatgpt && chatgpt --version",
+      "updated": "2026-12-13",
+      "verified_on": ["cube-0137"]
     }
   ]
 }

@@ -13,11 +13,11 @@
     5. 校正 /usr/local/bin 命令入口与桌面快捷方式；
     6. 校验产物与版本。
 
-典型用法：
-    .venv/bin/python scripts/install_antigravity.py --app ide --tarball "$HOME/Downloads/Antigravity IDE.tar.gz"
-    .venv/bin/python scripts/install_antigravity.py --app app --tarball "$HOME/Downloads/Antigravity (1).tar.gz"
-    .venv/bin/python scripts/install_antigravity.py --app app --check
-详细说明见 `docs-md/workstation/Antigravity_安装与重装说明_v1.3_20261209.md`。
+典型用法（脚本仅用标准库，本机无 .venv 时直接用 python3）：
+    python3 scripts/install_antigravity.py --app ide --tarball "$HOME/Downloads/Antigravity IDE (3).tar.gz"
+    python3 scripts/install_antigravity.py --app app --tarball "$HOME/Downloads/Antigravity (2).tar.gz"
+    python3 scripts/install_antigravity.py --app app --check
+详细说明见 `docs-md/workstation/Antigravity_安装与重装说明_v1.5_20261212.md`。
 """
 
 from __future__ import annotations

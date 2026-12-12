@@ -1,0 +1,115 @@
+# ChatGPT 桌面应用升级说明
+
+- 版本：v1.0
+- 日期：2026-12-12
+- 本次变更：新建。记录 `cube-0137` 上把 ChatGPT 桌面应用从 `26.1103.32239` 升到 `26.1201.41126` 的步骤、重启方法和回滚注意点。
+
+## 1. 适用场景
+
+本机（Ubuntu + XRDP 图形会话）的 ChatGPT 桌面应用由 OpenAI 官方 apt 源提供，安装包名 `chatgpt`。需要升级、核对版本或升级后界面仍显示旧版时按本文处理。
+
+该应用与网页版 ChatGPT、`codex` CLI 是不同入口；本文只处理桌面应用本体。
+
+## 2. 源的现状
+
+| 项 | 值 |
+|---|---|
+| 源文件 | `/etc/apt/sources.list.d/chatgpt.sources`（安装时自动写入） |
+| 地址 | `https://persistent.oaistatic.com/codex-app-prod/linux/deb` |
+| 套件 / 组件 | `stable` / `main` |
+| 架构 | 只声明 `arm64` |
+| 签名 | `/usr/share/keyrings/chatgpt-archive-keyring.gpg` |
+| 包名 / 维护者 | `chatgpt` / OpenAI `<support@openai.com>` |
+
+源文件带 ``### THIS FILE IS AUTOMATICALLY CONFIGURED ###`` 注释。删除该文件即退出官方自动配置的更新通道；不要手工改地址和签名段。
+
+## 3. 升级前检查
+
+```bash
+apt-cache policy chatgpt
+chatgpt --version
+pgrep -af '^/usr/lib/chatgpt/ChatGPT$'
+```
+
+- `已安装` 与 `候选` 不同才需要升级；候选版本就是官方源当前最新版。
+- 记下当前版本号，便于回滚时核对。
+- 若应用正在运行，先确认窗口里没有未完成的操作；升级本身不会关闭旧进程。
+
+## 4. 备份安装包（建议先做）
+
+apt 仓库只保留当前候选版本，旧版 deb 不会一直可下载；`/var/cache/apt/archives/` 也不一定有旧包。升级前把当前版本留一份：
+
+```bash
+dpkg-repack chatgpt        # 需先安装 dpkg-repack；产出当前已安装版本
+# 或
+ls /var/cache/apt/archives/chatgpt*.deb
+```
+
+同时把新版下载到 `temp/`（不纳入 Git）：
+
+```bash
+mkdir -p temp/chatgpt-upgrade
+cd temp/chatgpt-upgrade
+apt-get download chatgpt
+```
+
+2026-12-12 实测新版 `chatgpt_26.1201.41126_arm64.deb` 为 458 MB，下载约 8 分钟（带宽约 858 kB/s）。
+
+## 5. 安装升级
+
+sudo 口令按项目约定从根目录 `.env` 的 `LOCAL_SUDO_PASS` 读取，不写进命令历史：
+
+```bash
+set -a; . ./.env; set +a
+printf '%s\n' "$LOCAL_SUDO_PASS" | sudo -S -p '' \
+  apt-get install -y ./temp/chatgpt-upgrade/chatgpt_26.1201.41126_arm64.deb
+```
+
+也可以直接走源升级：`sudo apt-get install --only-upgrade -y chatgpt`。apt 会处理好依赖和菜单缓存刷新。
+
+安装末尾若提示 `User sessions running outdated binaries: ... ChatGPT[...]`，属于正常现象，说明旧进程还在跑旧二进制。
+
+## 6. 升级后重启应用
+
+只升级包不会替换正在运行的进程；不重启就一直显示旧版。ChatGPT 进程的 `/proc/<pid>/environ` 可能是空的，先从同桌面的其他进程取图形会话参数：
+
+```bash
+for p in $(pgrep -u "$USER" -f gnome-shell); do
+  tr '\0' '\n' < /proc/$p/environ | grep -E '^(DISPLAY|DBUS_SESSION_BUS_ADDRESS|XDG_RUNTIME_DIR)='
+done
+```
+
+`cube-0137` 的 XRDP 会话实测为 `DISPLAY=:10.0`、`XDG_RUNTIME_DIR=/run/user/1000`、`DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus`。按取到的值平滑重启：
+
+```bash
+kill -TERM "$(pgrep -f '^/usr/lib/chatgpt/ChatGPT$')"
+setsid -f env DISPLAY=:10.0 XDG_RUNTIME_DIR=/run/user/1000 \
+  DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
+  /usr/bin/chatgpt >"$HOME/.cache/chatgpt-launch.log" 2>&1 < /dev/null
+```
+
+`kill -TERM` 让应用正常退出；`setsid -f` 脱离当前终端，避免 SSH/opencode 会话结束后窗口消失。启动日志留在 `~/.cache/chatgpt-launch.log`。
+
+## 7. 验证
+
+```bash
+chatgpt --version                          # 应输出新版本号
+dpkg -s chatgpt | grep -E '^(Status|Version)'
+pgrep -af '^/usr/lib/chatgpt/ChatGPT$'     # 新 PID
+apt-cache policy chatgpt                   # 已安装 = 候选
+```
+
+2026-12-12 结果：`26.1103.32239` → `26.1201.41126`，安装后 `已安装` 与 `候选` 均为 `26.1201.41126`，重启后新进程正常加载，窗口可交互。
+
+## 8. 回滚
+
+1. 有旧版 deb 时：`sudo apt-get install -y ./chatgpt_<旧版本>_arm64.deb`，再按第 6 节重启。
+2. 没有旧版 deb 时，官方源通常不再提供历史版本，只能等后续版本修复问题；这也是第 4 节要先留存旧包的原因。
+3. 回滚同样需要重启应用，`dpkg` 回退不会影响 `~/.config/Codex` 下的登录态和会话数据。
+
+## 9. 已确认的细节
+
+- `chatgpt --version` 输出的就是包版本号，可直接和 `dpkg -s` 对齐。
+- 包自带 `/etc/apparmor.d/chatgpt`（conffile）；登录态和会话数据在 `~/.config/Codex`，升级和重启都不动这个目录。
+- 本机为 arm64，官方源只声明 arm64；换机器前先看 `dpkg --print-architecture`。
+- 下载的 deb 放在 `temp/chatgpt-upgrade/`，属于临时文件，不提交 Git。
