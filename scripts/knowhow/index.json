@@ -7,13 +7,29 @@
       "id": "flameshot-install",
       "title": "本机截图工具 Flameshot 部署",
       "category": "workstation",
-      "triggers": ["截图", "截屏", "screenshot", "flameshot", "gnome-screenshot", "PrtScr", "Ctrl+Alt+S", "快捷键", "ESM 404"],
+      "triggers": [
+        "截图",
+        "截屏",
+        "screenshot",
+        "flameshot",
+        "gnome-screenshot",
+        "PrtScr",
+        "Ctrl+Alt+S",
+        "快捷键",
+        "ESM 404"
+      ],
       "summary": "XRDP + GNOME 46 用 Flameshot；ESM 源 Qt5 404 先 apt-get update（install_flameshot.py apply 会自动重试）；flameshot.ini 不能写 copyPath（否则报 Unrecognized setting 且 full 卡住）；gnome-screenshot 被 nvidia-system-station(-apps) 依赖时不要卸载；快捷键用 GTK 格式 <Primary><Alt>s。",
       "doc": "docs-md/workstation/本机截图工具Flameshot部署说明_v1.2_20261208.md",
-      "scripts": ["scripts/workstation/install_flameshot.py"],
+      "scripts": [
+        "scripts/workstation/install_flameshot.py"
+      ],
       "usage": "python3 scripts/workstation/install_flameshot.py apply --dry-run   # 预演；确认后去掉 --dry-run",
       "updated": "2026-12-08",
-      "verified_on": ["cube-0137", "cube-f22b", "cube-fe5e"]
+      "verified_on": [
+        "cube-0137",
+        "cube-f22b",
+        "cube-fe5e"
+      ]
     },
     {
       "id": "desktop-launcher",
@@ -362,13 +378,29 @@
       "id": "qwen4-ollama-deploy",
       "title": "Qwen4 单机 Ollama 复刻部署（含 nginx 反代）",
       "category": "inference",
-      "triggers": ["qwen4", "ollama", "11435", "模型卷", "GGUF", "ollama create", "nginx 反代", "node70", "复刻", "推理服务"],
+      "triggers": [
+        "qwen4",
+        "ollama",
+        "11435",
+        "模型卷",
+        "GGUF",
+        "ollama create",
+        "nginx 反代",
+        "node70",
+        "复刻",
+        "推理服务"
+      ],
       "summary": "Qwen4 是本地 GGUF 建的 Ollama 模型，公共 registry 没有；换节点用 docker save 搬镜像、tar 流同步 qwen4-ollama-models 卷（约 35 GB），再用 qwen4-lan nginx 在 :11435 反代；ollama 镜像 entrypoint 是 /bin/ollama，传卷要 --entrypoint tar；起双机 vLLM 前先停 ollama 释放约 21 GB 统一内存。",
       "doc": "docs-md/inference/Qwen4-Ollama单机部署与局域网反代说明_v1.0_20261210.md",
-      "scripts": ["scripts/deploy_qwen4_ollama.py"],
+      "scripts": [
+        "scripts/deploy_qwen4_ollama.py"
+      ],
       "usage": "python3 scripts/deploy_qwen4_ollama.py --target 192.168.100.10 --listen 172.19.50.70:11435 --listen 192.168.100.10:11435 --smoke-test",
       "updated": "2026-12-10",
-      "verified_on": ["cube-0137", "cube-f22b"]
+      "verified_on": [
+        "cube-0137",
+        "cube-f22b"
+      ]
     },
     {
       "id": "dev-env",
@@ -429,13 +461,13 @@
       "id": "chatgpt-upgrade",
       "title": "ChatGPT 桌面应用升级与重启",
       "category": "workstation",
-      "triggers": ["ChatGPT", "chatgpt", "升级", "桌面应用", "apt", "Codex", "26.1201.41126", "26.1209.32027"],
-      "summary": "官方 apt 源 persistent.oaistatic.com/codex-app-prod/linux/deb（仅 arm64）。先单独 apt-get update 刷官方源元数据再看候选，否则 apt-cache policy 可能还显示旧版本。apt-get download 留旧包后 sudo apt-get install ./…deb；装完运行进程仍是旧二进制，必须重启。XRDP 会话从 gnome-shell 的 /proc/<pid>/environ 取 DISPLAY（本机 :10.0），kill -TERM 后 setsid 重启。",
-      "doc": "docs-md/workstation/ChatGPT桌面应用升级说明_v1.1_20261213.md",
-      "scripts": [],
-      "usage": "apt-cache policy chatgpt && chatgpt --version",
+      "triggers": ["ChatGPT", "chatgpt", "chatgpt升级", "codex", "codex app", "升级", "桌面应用", "apt", "白屏", "SingletonLock", "单实例锁", "fix_chatgpt_app", "26.1201.41126", "26.1209.32027"],
+      "summary": "官方 apt 源 persistent.oaistatic.com/codex-app-prod/linux/deb（仅 arm64）。先单独 apt-get update 刷官方源元数据再看候选，否则 apt-cache policy 可能还显示旧版本；走公网的主机（cube-fe5e）要 sudo -E 才带得上 Clash 代理。apt-get download 留旧包后升级；装完运行进程仍是旧二进制，必须结束主进程再重启，cube-fe5e 用 scripts/fix_chatgpt_app.py launch（顺带清 SingletonLock、重设 GNOME 系统代理），再用 check 和截图验证。日志里 net_error -100 是噪声。",
+      "doc": "docs-md/workstation/ChatGPT桌面应用升级说明_v1.2_20261213.md",
+      "scripts": ["scripts/fix_chatgpt_app.py"],
+      "usage": "sudo -E apt-get update && sudo -E apt-get install --only-upgrade -y chatgpt；然后 kill -TERM 主进程，DISPLAY=:10.0 python3 scripts/fix_chatgpt_app.py launch；python3 scripts/fix_chatgpt_app.py check",
       "updated": "2026-12-13",
-      "verified_on": ["cube-0137"]
+      "verified_on": ["cube-0137", "cube-fe5e"]
     }
   ]
 }
