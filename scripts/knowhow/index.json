@@ -1,8 +1,60 @@
 {
   "version": 1,
-  "updated": "2026-12-13",
+  "updated": "2026-12-15",
   "description": "本仓库可复用技巧索引。开工前先 search，命中后读现行文档、优先用脚本；索引命令：python3 scripts/knowhow/knowhow.py search <关键词>",
   "entries": [
+    {
+      "id": "docs-management",
+      "title": "项目文档管理（索引 / 创建 / 更新 / 归档）",
+      "category": "dev",
+      "triggers": [
+        "文档管理",
+        "归档",
+        "手册",
+        "索引",
+        "knowhow",
+        "revise-project-docs",
+        "版本取舍",
+        "docs-md",
+        "项目说明手册",
+        "文档规范"
+      ],
+      "summary": "两级入口：先 knowhow.search，再手册任务路由与版本取舍。新建落 docs-md 分类目录；同类型更新要升版本、归档旧稿、同步手册与 index.json；手册本身只原地更新。细节见文档管理规范。",
+      "doc": "docs-md/dev/项目文档管理规范_v1.0_20261215.md",
+      "scripts": [
+        "scripts/knowhow/knowhow.py"
+      ],
+      "usage": "python3 scripts/knowhow/knowhow.py search <关键词> --json；改完文档后 python3 scripts/knowhow/knowhow.py check",
+      "updated": "2026-12-15",
+      "verified_on": [
+        "cube-f22b"
+      ]
+    },
+    {
+      "id": "generic-docs-spec",
+      "title": "通用文档管理规范与项目初始化",
+      "category": "dev",
+      "triggers": [
+        "通用文档",
+        "初始化文档",
+        "init_project_docs",
+        "categories.json",
+        "其它项目",
+        "文档规范",
+        "AI 执行"
+      ],
+      "summary": "跨项目执行通用规范：init_project_docs.py --root <项目> --copy-spec 生成手册、分类表、knowhow 与 Cursor 规则；之后按规范步骤检索、升版本、归档。分类只读目标仓库 categories.json。",
+      "doc": "docs-md/dev/通用项目文档管理规范_v1.0_20261215.md",
+      "scripts": [
+        "scripts/init_project_docs.py",
+        "scripts/knowhow/knowhow.py"
+      ],
+      "usage": "python3 scripts/init_project_docs.py --root <目标项目根> --dry-run；确认后加 --copy-spec",
+      "updated": "2026-12-15",
+      "verified_on": [
+        "cube-f22b"
+      ]
+    },
     {
       "id": "flameshot-install",
       "title": "本机截图工具 Flameshot 部署",
@@ -69,13 +121,16 @@
         "中文",
         "吞英文",
         "Ctrl+Space",
-        "fcitx"
+        "fcitx",
+        "首汉字"
       ],
-      "summary": "先确认诊断命令打到当前图形会话；Ctrl+Space 需要单独绑定；五笔中文模式会吞 ASCII；桌面项 Exec 里注入 IBus 环境，而不是只改终端变量。",
-      "doc": "docs-md/workstation/工作站中文输入法与IBus修复方案_v1.0_20261120.md",
-      "scripts": [],
-      "usage": "",
-      "updated": "2026-11-20",
+      "summary": "先确认诊断命令打到当前图形会话；Ctrl+Space 需单独绑定；五笔中文模式会吞 ASCII。仅 Cursor 首汉字异常先走 fix_cursor_im_env.py，不要先 ibus restart。",
+      "doc": "docs-md/workstation/工作站中文输入法与IBus修复方案_v1.1_20261215.md",
+      "scripts": [
+        "scripts/fix_cursor_im_env.py"
+      ],
+      "usage": "ibus engine；仅 Cursor 异常时：python3 scripts/fix_cursor_im_env.py fix 后冷启动",
+      "updated": "2026-12-15",
       "verified_on": [
         "cube-f22b"
       ]
@@ -163,16 +218,20 @@
         "AppArmor",
         "不能上网",
         "不能输中文",
+        "首汉字",
+        "录入框",
+        "IBUS_ENABLE_SYNC_MODE",
         "DEEPSEEK_BASE_URL",
         "dsh"
       ],
-      "summary": "Chromium（snap）不能出网先查 AppArmor 是否与当前 NVIDIA HWE 内核不匹配；DEEPSEEK_BASE_URL 是 bootstrap-only，不能进仓库 .env。",
-      "doc": "docs-md/workstation/工作站客户端与运行环境修复方案_v1.0_20261120.md",
+      "summary": "Cursor 首汉字无效：deb 升级冲掉桌面项 IBus 注入；fix_cursor_im_env.py fix 后冷启动。check 看子进程是否带齐四变量（主进程 /proc 常被 scrub）。Chromium snap 出网先查 AppArmor；DEEPSEEK_BASE_URL 不能进仓库 .env。",
+      "doc": "docs-md/workstation/工作站客户端与运行环境修复方案_v1.2_20261215.md",
       "scripts": [
+        "scripts/fix_cursor_im_env.py",
         "scripts/check_env_vars.py"
       ],
-      "usage": "python3 scripts/check_env_vars.py -h",
-      "updated": "2026-11-20",
+      "usage": "python3 scripts/fix_cursor_im_env.py fix；彻底退出后从应用菜单冷启动；python3 scripts/fix_cursor_im_env.py check",
+      "updated": "2026-12-15",
       "verified_on": [
         "cube-f22b"
       ]
