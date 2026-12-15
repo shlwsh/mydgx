@@ -434,6 +434,60 @@
       ]
     },
     {
+      "id": "qwen4-atlas-install",
+      "title": "Qwen4 Atlas 单机安装与内存预算",
+      "category": "inference",
+      "triggers": [
+        "qwen4",
+        "atlas",
+        "Atlas",
+        "spark",
+        "RadixArk",
+        "NVFP4",
+        "qwen4-atlas",
+        "gpu-memory-utilization",
+        "PLE",
+        "sha-e735f1b",
+        "安装"
+      ],
+      "summary": "cube-f22b 用钉死镜像 ghcr.io/atlas-inf/atlas-gb10:sha-e735f1b 跑 RadixArk/Qwen4-35B-A3B-NVFP4；权重建议 ModelScope 落到 ~/.cache/models；生产 util 0.44 + ATLAS_PLE_RESIDENT=0，主机约 59 GiB；用本地路径 serve，与 DeepSeek/Ollama 互斥。",
+      "doc": "docs-md/inference/Qwen4-Atlas单机安装与配置说明_v1.0_20261215.md",
+      "scripts": [
+        "scripts/qwen4_atlas_serve.py"
+      ],
+      "usage": "python3 scripts/qwen4_atlas_serve.py start --with-lan",
+      "updated": "2026-12-15",
+      "verified_on": [
+        "cube-f22b"
+      ]
+    },
+    {
+      "id": "qwen4-atlas-lan",
+      "title": "Qwen4 Atlas 局域网接入（:11435）",
+      "category": "inference",
+      "triggers": [
+        "qwen4",
+        "atlas",
+        "局域网",
+        "11435",
+        "qwen4-lan",
+        "nginx",
+        "qwen4-35b-a3b-mtp",
+        "内网访问",
+        "NO_PROXY"
+      ],
+      "summary": "cube-f22b Atlas 对外仍用 172.19.50.70/192.168.100.10:11435，nginx 反代到 127.0.0.1:8888；只放行 /v1/models 与 /v1/chat/completions；模型名 qwen4-35b-a3b-mtp；先绕代理。",
+      "doc": "docs-md/inference/Qwen4-Atlas局域网访问手册_v1.0_20261215.md",
+      "scripts": [
+        "scripts/qwen4_atlas_serve.py"
+      ],
+      "usage": "python3 scripts/qwen4_atlas_serve.py apply-lan && python3 scripts/qwen4_atlas_serve.py smoke",
+      "updated": "2026-12-15",
+      "verified_on": [
+        "cube-f22b"
+      ]
+    },
+    {
       "id": "qwen4-ollama-deploy",
       "title": "Qwen4 单机 Ollama 复刻部署（含 nginx 反代）",
       "category": "inference",
@@ -449,13 +503,13 @@
         "复刻",
         "推理服务"
       ],
-      "summary": "Qwen4 是本地 GGUF 建的 Ollama 模型，公共 registry 没有；换节点用 docker save 搬镜像、tar 流同步 qwen4-ollama-models 卷（约 35 GB），再用 qwen4-lan nginx 在 :11435 反代；ollama 镜像 entrypoint 是 /bin/ollama，传卷要 --entrypoint tar；起双机 vLLM 前先停 ollama 释放约 21 GB 统一内存。",
+      "summary": "Qwen4 是本地 GGUF 建的 Ollama 模型，公共 registry 没有；换节点用 docker save 搬镜像、tar 流同步 qwen4-ollama-models 卷（约 35 GB），再用 qwen4-lan nginx 在 :11435 反代；ollama 镜像 entrypoint 是 /bin/ollama，传卷要 --entrypoint tar；起双机 vLLM 前先停 ollama 释放约 21 GB 统一内存。cube-f22b 现行若已切 Atlas，勿与 Ollama 同开。",
       "doc": "docs-md/inference/Qwen4-Ollama单机部署与局域网反代说明_v1.0_20261210.md",
       "scripts": [
         "scripts/deploy_qwen4_ollama.py"
       ],
       "usage": "python3 scripts/deploy_qwen4_ollama.py --target 192.168.100.10 --listen 172.19.50.70:11435 --listen 192.168.100.10:11435 --smoke-test",
-      "updated": "2026-12-10",
+      "updated": "2026-12-15",
       "verified_on": [
         "cube-0137",
         "cube-f22b"
@@ -505,13 +559,13 @@
         "413",
         "NO_PROXY"
       ],
-      "summary": "cube-0137 单机服务，按客户端网段选 172.19.49.159 或 192.168.100.11 的 11435 端口；先绕代理。常驻看 /api/ps 的 expires_at。调优靠 KEEP_ALIVE=-1、NUM_PARALLEL=2、Flash Attention 与 q8_0 KV；图片先缩到长边 1280 px，413 时核对 64m 上限。",
+      "summary": "cube-0137 Ollama 路径：按网段选 172.19.49.159 或 192.168.100.11 的 11435；模型 qwen4:35b-a3b-q4_K_M；先绕代理。cube-f22b 现行 Atlas 见 qwen4-atlas-lan。",
       "doc": "docs-md/inference/Qwen4-35B-A3B内网访问与运维手册_v1.1_20261209.md",
       "scripts": [
         ".agents/skills/qwen4-media-vision/scripts/qwen4_media_vision.py"
       ],
       "usage": "python3 .agents/skills/qwen4-media-vision/scripts/qwen4_media_vision.py --check --auto-endpoint",
-      "updated": "2026-12-09",
+      "updated": "2026-12-15",
       "verified_on": [
         "cube-0137"
       ]

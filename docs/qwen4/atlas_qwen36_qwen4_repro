@@ -1,0 +1,73 @@
+Atlas GB10 (1x DGX Spark) — Exact Pinned Raw Docker Repro
+=========================================================
+Images (immutable):
+  Qwen3.6 : ghcr.io/atlas-inf/atlas-gb10:sha-85960b7
+  Qwen4   : ghcr.io/atlas-inf/atlas-gb10:sha-e735f1b
+
+1. Qwen3.6-35B-A3B (nvidia/Qwen3.6-35B-A3B-NVFP4 · pure BF16 KV · KL=0.000)
+---------------------------------------------------------------------------
+# MTP K=2 (138.8 tok/s #1)
+docker run --gpus all --rm -p 8888:8888 -v ~/.cache/huggingface:/root/.cache/huggingface \
+  -e ATLAS_MAX_BODY_BYTES=268435456 -e ATLAS_ATTN_SHARED_SCAN=1 -e ATLAS_SKINNY_MMA=1 \
+  -e ATLAS_VERIFY_CANDIDATES=1 -e ATLAS_MTP_PROPOSE_GRAPH=1 -e ATLAS_FAST_ARGMAX=1 \
+  -e ATLAS_QWEN4EXP_EXACT_VERIFY=1 -e ATLAS_QWEN38_DECODE_FUSE=1 -e ATLAS_QWEN38_VERIFY_FUSE=1 \
+  -e ATLAS_QWEN38_VERIFY_DEFER=1 -e ATLAS_MTP_GATE_FORCE=1 -e ATLAS_MTP_SPEC_THINK=1 \
+  -e ATLAS_MTP_MAX_SEQS=1 -e ATLAS_MTP_CATCHUP=1 -e ATLAS_TOOL_RESPONSE_STOP=0 -e ATLAS_INTHINK_TOOL_LEAK_OPENERS=0 \
+  ghcr.io/atlas-inf/atlas-gb10:sha-85960b7 serve nvidia/Qwen3.6-35B-A3B-NVFP4 \
+  --host 0.0.0.0 --port 8888 --model-name qwen3.6-35b-a3b --kernel-target qwen3.6-35b-a3b \
+  --reference-mode --gpu-memory-utilization 0.80 --kv-cache-dtype bf16 --max-seq-len 131072 \
+  --max-num-seqs 8 --ssm-cache-slots 128 --ssm-checkpoint-interval 32 --enable-prefix-caching=true \
+  --speculative --num-drafts 2 --mtp-quantization bf16 --mtp-vocab 64000 \
+  --content-loop-watchdog=false --stream-loop-guards=false --request-timeout 3600 --no-tui
+
+# DFlash2 g=3 (121.8 tok/s #1)
+docker run --gpus all --rm -p 8888:8888 -v ~/.cache/huggingface:/root/.cache/huggingface \
+  -e ATLAS_MAX_BODY_BYTES=268435456 -e ATLAS_ATTN_SHARED_SCAN=1 -e ATLAS_SKINNY_MMA=1 \
+  -e ATLAS_VERIFY_CANDIDATES=1 -e ATLAS_DFLASH_WARM_CTX=restore -e ATLAS_DFLASH_NVFP4_TC=1 \
+  -e ATLAS_DFLASH_CTX_NVFP4=1 -e ATLAS_DFLASH_CONV_TWIN=nvfp4 -e ATLAS_DFLASH_ASYNC_UPLOADS=1 \
+  -e ATLAS_DFLASH_CTX_ASYNC_POS=1 -e ATLAS_DFLASH_SPEC_THINK=1 -e ATLAS_MTP_GATE_FORCE=1 \
+  -e ATLAS_MTP_MAX_SEQS=1 -e ATLAS_MTP_CATCHUP=1 -e ATLAS_TOOL_RESPONSE_STOP=0 -e ATLAS_INTHINK_TOOL_LEAK_OPENERS=0 \
+  ghcr.io/atlas-inf/atlas-gb10:sha-85960b7 serve nvidia/Qwen3.6-35B-A3B-NVFP4 \
+  --host 0.0.0.0 --port 8888 --model-name qwen3.6-35b-a3b-dflash2 --kernel-target qwen3.6-35b-a3b \
+  --reference-mode --gpu-memory-utilization 0.80 --kv-cache-dtype bf16 --max-seq-len 131072 \
+  --max-num-seqs 8 --ssm-cache-slots 128 --ssm-checkpoint-interval 32 --enable-prefix-caching=true \
+  --dflash --draft-model incoai/Qwen3.6-35B-A3B-DFlash2 --dflash-gamma 3 --dflash-window-size 4096 \
+  --content-loop-watchdog=false --stream-loop-guards=false --request-timeout 3600 --no-tui
+
+2. Qwen4-35B-A3B (RadixArk/Qwen4-35B-A3B-NVFP4 · pure BF16 KV)
+--------------------------------------------------------------
+# Generate qwen4.env once (extracts the exact verified env block from our pinned recipe):
+curl -fsSL https://raw.githubusercontent.com/Atlas-Inf/sparkrun-recipes/40ea5fb/recipes/qwen4/qwen4-35b-a3b-nvfp4-dflash2.yaml \
+  | python3 -c 'import sys,re; [print(f"{k}={v.strip(chr(34))}") for k,v in re.findall(r"^  (ATLAS_\w+):\s*(.+)$", sys.stdin.read(), re.M)]; print("ATLAS_TOOL_RESPONSE_STOP=0\nATLAS_INTHINK_TOOL_LEAK_OPENERS=0")' > qwen4.env
+
+# DFlash2 g=8 (83.7 AA-AgentPerf #1 | 109->421 tok/s C1..C32)
+docker run --gpus all --rm --cpuset-cpus 5-9,15-19 -p 8888:8888 \
+  -v ~/.cache/huggingface:/root/.cache/huggingface --env-file qwen4.env \
+  ghcr.io/atlas-inf/atlas-gb10:sha-e735f1b serve RadixArk/Qwen4-35B-A3B-NVFP4 \
+  --host 0.0.0.0 --port 8888 --model-name qwen4-35b-a3b-dflash2 --kernel-target qwen4-35b-a3b \
+  --reference-mode --gpu-memory-utilization 0.85 --oom-guard-mb 4096 --kv-cache-dtype bf16 --lm-head-dtype fp8 \
+  --max-seq-len 131072 --max-prefill-tokens 16384 --max-num-seqs 32 --max-batch-size 32 --ssm-cache-slots 32 \
+  --enable-prefix-caching=true --fast-load-prefetch-shards --content-loop-watchdog=false --stream-loop-guards=false \
+  --dflash --draft-model RadixArk/Qwen4-35B-A3B-Dflash2 --dflash-gamma 8 --dflash-window-size 2048 \
+  --request-timeout 3600 --no-tui
+
+# MTP K=2, no drafter (61.0 AA-AgentPerf #1 | 77->478 tok/s C1..C32)
+docker run --gpus all --rm --cpuset-cpus 5-9,15-19 -p 8888:8888 \
+  -v ~/.cache/huggingface:/root/.cache/huggingface --env-file qwen4.env \
+  -e ATLAS_MTP_GATE_FORCE=1 -e ATLAS_MTP_SPEC_THINK=1 -e ATLAS_MTP_MAX_SEQS=32 \
+  ghcr.io/atlas-inf/atlas-gb10:sha-e735f1b serve RadixArk/Qwen4-35B-A3B-NVFP4 \
+  --host 0.0.0.0 --port 8888 --model-name qwen4-35b-a3b-mtp --kernel-target qwen4-35b-a3b \
+  --reference-mode --gpu-memory-utilization 0.85 --oom-guard-mb 4096 --kv-cache-dtype bf16 --lm-head-dtype fp8 \
+  --max-seq-len 131072 --max-prefill-tokens 16384 --max-num-seqs 32 --max-batch-size 32 --ssm-cache-slots 32 \
+  --enable-prefix-caching=true --fast-load-prefetch-shards --content-loop-watchdog=false --stream-loop-guards=false \
+  --speculative --num-drafts 2 --request-timeout 3600 --no-tui
+
+3. Run Benchmarks (wait for: curl -sf http://127.0.0.1:8888/v1/models)
+----------------------------------------------------------------------
+# AA-AgentPerf-Local (168 turns)
+git clone https://github.com/ArtificialAnalysis/aa-agentperf-local.git && cd aa-agentperf-local
+MODEL=$(curl -s http://127.0.0.1:8888/v1/models | python3 -c 'import sys,json; print(json.load(sys.stdin)["data"][0]["id"])')
+uv run agentperf-local run --base-url http://127.0.0.1:8888/v1 --model "$MODEL" --output-dir ./results-atlas
+
+# Concurrency Ladder (C=1..32, zero-dep Python 3 — works on Atlas, vLLM & SGLang)
+python3 bench_qwen4_dflash2_concurrency.py --url http://127.0.0.1:8888 --levels 1,2,4,8,16,32 --isl 128 --osl 512 --reps 2 --out ladder.json
