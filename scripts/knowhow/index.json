@@ -462,6 +462,33 @@
       ]
     },
     {
+      "id": "qwen4-atlas-bench",
+      "title": "Qwen4 Atlas 并发与性能压测",
+      "category": "inference",
+      "triggers": [
+        "qwen4",
+        "atlas",
+        "性能",
+        "压测",
+        "并发",
+        "tok/s",
+        "TTFT",
+        "benchmark",
+        "ladder"
+      ],
+      "summary": "cube-f22b Atlas util0.44：LAN C1≈86、C8≈283 tok/s；对比 node159 Ollama C1≈73、峰值≈105@C2且C≥4 TTFT崩。报告见性能分析与 Atlas-vs-Ollama159 对比两篇。",
+      "doc": "docs/qwen4/Qwen4-Atlas与Ollama159性能对比验证报告_20261215.md",
+      "scripts": [
+        "docs/qwen4/bench_qwen_dflash2_concurrency.py"
+      ],
+      "usage": "python3 docs/qwen4/bench_qwen_dflash2_concurrency.py --url http://172.19.50.70:11435 --levels 1,2,4,8 --isl 128 --osl 512 --reasoning none",
+      "updated": "2026-12-15",
+      "verified_on": [
+        "cube-f22b",
+        "cube-0137"
+      ]
+    },
+    {
       "id": "qwen4-atlas-lan",
       "title": "Qwen4 Atlas 局域网接入（:11435）",
       "category": "inference",

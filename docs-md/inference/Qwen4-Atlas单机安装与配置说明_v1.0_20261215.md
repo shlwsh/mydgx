@@ -19,6 +19,7 @@
 | 上下文 | `--max-seq-len 32768`；PLE 按需读盘（`ATLAS_PLE_RESIDENT=0`）以给 KV 留余量 |
 | 投机解码 | MTP `--speculative --num-drafts 2` |
 | 冒烟 | TTFT ≈ 80–95 ms，约 65–77 tok/s（短问答、`reasoning_effort=low`） |
+| 并发压测 | 见 `docs/qwen4/Qwen4-Atlas性能分析报告_20261215.md`：C1≈79 / C8≈269 tok/s 聚合；C>8 仅排队 |
 
 历史复现命令见仓库 `docs/qwen4/atlas_qwen36_qwen4_repro`（上游压测口径，默认 util 0.85 / 128K，本机会顶满统一内存，**不要直接照抄生产**）。
 
