@@ -8,7 +8,7 @@
 本文说明本机通过 SSH 访问三台工作站的方式。登录口令、私钥内容不写入仓库，一律从项目根目录 `.env` 或本机 `~/.ssh` 读取。
 
 > 反向访问（节点访问本机 Windows SSH）见 `docs-md/ssh/48节点-shl-work-SSH访问说明_v1.0_20261128.md`。  
-> 远程桌面（RDP）见 `docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_20261107_v4.md`；本文只覆盖 SSH。
+> 远程桌面（RDP）见 `docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_v4.3_20261216.md`；残留会话修复见 `docs-md/remote-desktop/Node123远程桌面修复技巧手册_v1.2_20261216.md`。本文只覆盖 SSH。
 
 ## 1. 节点对照
 

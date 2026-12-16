@@ -249,37 +249,46 @@
         "连接",
         "Node123"
       ],
-      "summary": "现行引擎是 xrdp + X11，三通道自动选择；日常连接用 rdp_connect.py，服务异常用 rdp_service_repair.py。",
-      "doc": "docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_20261107_v4.md",
+      "summary": "现行引擎是 xrdp + X11，三通道自动选择；日常连接用 rdp_connect.py；黑屏/残留走修复技巧手册，勿对 Node123 跑会改 KillDisconnected 的 repair。",
+      "doc": "docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_v4.3_20261216.md",
       "scripts": [
         "scripts/rdp_connect.py",
         "scripts/rdp_service_repair.py"
       ],
       "usage": "python3 scripts/rdp_connect.py -h",
-      "updated": "2026-12-04",
+      "updated": "2026-12-16",
       "verified_on": [
-        "cube-f22b"
+        "cube-f22b",
+        "cube-fe5e"
       ]
     },
     {
       "id": "rdp-residual-session",
-      "title": "RDP 登录后立即断开 / 残留会话",
+      "title": "RDP 修复技巧（残留会话 / 半死连接）",
       "category": "remote-desktop",
       "triggers": [
         "RDP 断开",
         "登录闪退",
         "残留会话",
         "Session manager already running",
-        "loginctl"
+        "loginctl",
+        "半死连接",
+        "gnome-remote-desktop",
+        "Node123",
+        "修复技巧",
+        "黑屏",
+        "卡住"
       ],
-      "summary": "先查 logind 里的旧 X11 会话并用 loginctl terminate-session 结束，再重启 xrdp；不要只重置会话。",
-      "doc": "docs-md/remote-desktop/Node123远程桌面残留会话修复说明_v1.0_20261204.md",
+      "summary": "按修复技巧手册 §〇：只读诊断 → terminate-session 清 X11 → mask gnome-remote-desktop → 重启 xrdp；验证用 rdp_connect --check 与 verify_xrdp_real_login；禁止 repair 改 KillDisconnected。",
+      "doc": "docs-md/remote-desktop/Node123远程桌面修复技巧手册_v1.2_20261216.md",
       "scripts": [
         "scripts/rdp_session_reset.py",
-        "scripts/rdp_service_repair.py"
+        "scripts/rdp_service_repair.py",
+        "scripts/verify_xrdp_real_login.py",
+        "scripts/rdp_connect.py"
       ],
-      "usage": "python3 scripts/rdp_session_reset.py -h && python3 scripts/rdp_service_repair.py -h",
-      "updated": "2026-12-04",
+      "usage": "python3 scripts/knowhow/knowhow.py show rdp-residual-session；按现行文档 §〇 执行",
+      "updated": "2026-12-16",
       "verified_on": [
         "cube-fe5e"
       ]

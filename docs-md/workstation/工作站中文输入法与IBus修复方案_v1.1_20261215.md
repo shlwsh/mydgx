@@ -146,7 +146,7 @@ EOF
 - **不要同时启用 fcitx**：`GTK_IM_MODULE`/`QT_IM_MODULE` 只能指向一套输入法框架；本机统一用 IBus。
 - **GNOME 下 `--panel disable` 是正常的**：不要手工再起一个带面板的 `ibus-daemon`，否则会出现两个候选框。
 - **`ibus restart` 会短暂中断输入**：适合修复状态卡死/引擎列表异常；配置保存在 dconf（`org.freedesktop.ibus.*`）不会丢。
-- **远程桌面（xrdp）会话**：新会话必须继承 `XMODIFIERS`/`QDBUS`/`DBUS_SESSION_BUS_ADDRESS`，否则打不出中文；本机 RDP 方案见 `docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_20261107_v4.md`。
+- **远程桌面（xrdp）会话**：新会话必须继承 `XMODIFIERS`/`QDBUS`/`DBUS_SESSION_BUS_ADDRESS`，否则打不出中文；本机 RDP 方案见 `docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_v4.3_20261216.md`。
 - **snap 应用**（如 Chromium snap）使用独立的 GTK 运行时，个别版本对 IBus 支持不完整，属应用侧限制。
 - **字体与输入法分开排查**：能打拼音但候选框是方块 = 字体问题（`fix_chinese_fonts.py`）；完全无候选框 = 引擎/面板问题（`ibus list-engine`、`ibus engine`）。
 - **Cursor 单独异常不要先怪 IBus**：其他应用中文正常、只有 Cursor 首汉字/组字丢失时，优先跑 `scripts/fix_cursor_im_env.py`（详见《工作站客户端与运行环境修复方案》v1.2 第二节经验总结），避免无谓 `ibus restart`。
