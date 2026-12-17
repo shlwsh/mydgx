@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-17",
   "description": "本仓库可复用技巧索引。开工前先 search，命中后读现行文档、优先用脚本；索引命令：python3 scripts/knowhow/knowhow.py search <关键词>",
   "entries": [
     {
@@ -241,22 +241,25 @@
       "title": "远程桌面连接与运维（xrdp + X11）",
       "category": "remote-desktop",
       "triggers": [
-        "远程桌面",
+        "Node123",
         "RDP",
         "xrdp",
-        "黑屏",
         "卡顿",
+        "断线",
+        "无线漫游",
+        "远程桌面",
         "连接",
-        "Node123"
+        "频繁断开",
+        "黑屏"
       ],
-      "summary": "现行引擎是 xrdp + X11，三通道自动选择；日常连接用 rdp_connect.py；黑屏/残留走修复技巧手册，勿对 Node123 跑会改 KillDisconnected 的 repair。",
-      "doc": "docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_v4.3_20261216.md",
+      "summary": "现行引擎是 xrdp + X11，三通道自动选择；日常连接用 rdp_connect.py；频繁断线先查无线漫游（fix_wifi_roam.py）；黑屏/残留走修复技巧手册，勿对 Node123 跑会改 KillDisconnected 的 repair。",
+      "doc": "docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_v4.4_20261217.md",
       "scripts": [
         "scripts/rdp_connect.py",
         "scripts/rdp_service_repair.py"
       ],
       "usage": "python3 scripts/rdp_connect.py -h",
-      "updated": "2026-12-16",
+      "updated": "2026-12-17",
       "verified_on": [
         "cube-f22b",
         "cube-fe5e"
@@ -289,6 +292,47 @@
       ],
       "usage": "python3 scripts/knowhow/knowhow.py show rdp-residual-session；按现行文档 §〇 执行",
       "updated": "2026-12-16",
+      "verified_on": [
+        "cube-fe5e"
+      ]
+    },
+    {
+      "id": "wifi-roam-rdp-disconnect",
+      "title": "无线频繁漫游致断网 / RDP 断线、Clash fake-ip 冲突与无线图标问号",
+      "category": "workstation",
+      "triggers": [
+        "198.18",
+        "BTM",
+        "CONNECTED_SITE",
+        "Clash",
+        "Connectivity limited",
+        "IPv4 直连失败",
+        "RDP 断线",
+        "RDP 频繁断开",
+        "WN-Office",
+        "WNM",
+        "WiFi 断线",
+        "bgscan",
+        "disable_btm",
+        "fake-ip",
+        "network-wireless-no-route-symbolic",
+        "nmcli networking connectivity check",
+        "scripts/fix_wifi_roam.py",
+        "图标问号",
+        "断网",
+        "无线图标问号",
+        "无线断线",
+        "无线漫游",
+        "网络图标问号",
+        "频繁断线"
+      ],
+      "summary": "RDP 频繁断线但 xrdp 正常时查本机无线：NM 下发 bgscan=simple:30:-65:300 与 AP 802.11v BTM 驱动导致每 30s 切 AP、每次重启 DHCP；用 fix_wifi_roam.py apply 安装 dispatcher 钩子设 disable_btm=1 与 bgscan=simple:30:-85:86400。IPv4 fake-ip 198.18.x 不可达是 Clash fake-ip-range 未改到 198.20.0.0/16 与云枢/Docker 冲突；改当前 profile 的 merge 增强项与运行态，别手改 resolv.conf。无线图标问号是 NM 全局 Connectivity=limited 时 GNOME 的 no-route 图标，修好 fake-ip 后 nmcli networking connectivity check 恢复 full 即可。",
+      "doc": "docs-md/workstation/故障处理记录_20261217_cube-fe5e_无线频繁漫游与Clash-fake-ip段冲突.md",
+      "scripts": [
+        "scripts/fix_wifi_roam.py"
+      ],
+      "usage": "sudo .venv/bin/python scripts/fix_wifi_roam.py check；修复 apply；回滚 rollback。Clash fake-ip 修改与验证、无线图标问号核查见文档 §二",
+      "updated": "2026-12-17",
       "verified_on": [
         "cube-fe5e"
       ]
@@ -610,13 +654,33 @@
       "id": "chatgpt-upgrade",
       "title": "ChatGPT 桌面应用升级与重启",
       "category": "workstation",
-      "triggers": ["ChatGPT", "chatgpt", "chatgpt升级", "codex", "codex app", "升级", "桌面应用", "apt", "白屏", "SingletonLock", "单实例锁", "fix_chatgpt_app", "26.1201.41126", "26.1209.32027"],
+      "triggers": [
+        "ChatGPT",
+        "chatgpt",
+        "chatgpt升级",
+        "codex",
+        "codex app",
+        "升级",
+        "桌面应用",
+        "apt",
+        "白屏",
+        "SingletonLock",
+        "单实例锁",
+        "fix_chatgpt_app",
+        "26.1201.41126",
+        "26.1209.32027"
+      ],
       "summary": "官方 apt 源 persistent.oaistatic.com/codex-app-prod/linux/deb（仅 arm64）。先单独 apt-get update 刷官方源元数据再看候选，否则 apt-cache policy 可能还显示旧版本；走公网的主机（cube-fe5e）要 sudo -E 才带得上 Clash 代理。apt-get download 留旧包后升级；装完运行进程仍是旧二进制，必须结束主进程再重启，cube-fe5e 用 scripts/fix_chatgpt_app.py launch（顺带清 SingletonLock、重设 GNOME 系统代理），再用 check 和截图验证。日志里 net_error -100 是噪声。",
       "doc": "docs-md/workstation/ChatGPT桌面应用升级说明_v1.2_20261213.md",
-      "scripts": ["scripts/fix_chatgpt_app.py"],
+      "scripts": [
+        "scripts/fix_chatgpt_app.py"
+      ],
       "usage": "sudo -E apt-get update && sudo -E apt-get install --only-upgrade -y chatgpt；然后 kill -TERM 主进程，DISPLAY=:10.0 python3 scripts/fix_chatgpt_app.py launch；python3 scripts/fix_chatgpt_app.py check",
       "updated": "2026-12-13",
-      "verified_on": ["cube-0137", "cube-fe5e"]
+      "verified_on": [
+        "cube-0137",
+        "cube-fe5e"
+      ]
     }
   ]
 }

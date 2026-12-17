@@ -410,7 +410,7 @@ tail -n 80 ~/.xsession-errors 2>/dev/null
 
 ## 八、关联文档
 
-- `docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_v4.3_20261216.md`：现行 RDP 架构、三通道、巡检与日常排障（§4.2 / §6 已链到本手册）
+- `docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_v4.4_20261217.md`：现行 RDP 架构、三通道、巡检与日常排障（§4.2 / §6 已链到本手册）
 - `docs-md/archive/docs/故障处理记录_20260904_工作站远程桌面GNOME服务重启.md`：旧节点用户级 GNOME RDP 历史记录，勿与现行 xrdp 方案混用
 - `scripts/rdp_service_repair.py`：xrdp 诊断、修复、验证
 - `scripts/rdp_session_reset.py`：残留会话巡检与重置（注意第五节的检测边界）
