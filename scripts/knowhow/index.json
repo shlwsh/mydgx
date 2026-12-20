@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-17",
+  "updated": "2026-12-20",
   "description": "本仓库可复用技巧索引。开工前先 search，命中后读现行文档、优先用脚本；索引命令：python3 scripts/knowhow/knowhow.py search <关键词>",
   "entries": [
     {
@@ -680,6 +680,31 @@
       "verified_on": [
         "cube-0137",
         "cube-fe5e"
+      ]
+    },
+    {
+      "id": "chrome-webgl-blocklist",
+      "title": "Chrome WebGL 不可用（xrdp llvmpipe 被屏蔽）",
+      "category": "workstation",
+      "triggers": [
+        "WebGL",
+        "webgl",
+        "Chrome",
+        "Chrome WebGL",
+        "llvmpipe",
+        "blocklisted",
+        "ignore-gpu-blocklist",
+        "xrdp",
+        "此浏览器的 WebGL 功能不可用",
+        "软件渲染"
+      ],
+      "summary": "xrdp + X11 会话没有硬件 GL，Chrome GPU 进程走 Mesa llvmpipe，被默认 GPU 黑名单屏蔽 WebGL1/2（日志 ContextResult::kFatalFailure: WebGL1/2 blocklisted）。桌面项 Exec 加 --ignore-gpu-blocklist（用户级 ~/.local/share/applications/google-chrome.desktop 覆盖）即可恢复；重启时只 kill 命令行完全等于 /opt/google/chrome/chrome 的主进程，再带参数和 --restore-last-session 启动。",
+      "doc": "docs-md/workstation/故障处理记录_20261220_cube-0137_Chrome-WebGL不可用_llvmpipe被屏蔽.md",
+      "scripts": [],
+      "usage": "google-chrome-stable --ignore-gpu-blocklist；桌面项 Exec 追加 --ignore-gpu-blocklist；kill -TERM Chrome 主进程后 nohup google-chrome-stable --ignore-gpu-blocklist --restore-last-session &",
+      "updated": "2026-12-20",
+      "verified_on": [
+        "cube-0137"
       ]
     }
   ]
