@@ -290,8 +290,8 @@ def start(args):
         return
     cache = args.root / "runtime-cache"
     cache.mkdir(parents=True, exist_ok=True)
-    run("docker", "run", "-d", "--name", CONTAINER, "--gpus", "all", "--memory", "104g",
-        "--memory-swap", "104g", "--shm-size", "8g", "--cpus", "12", "--restart", "no",
+    run("docker", "run", "-d", "--name", CONTAINER, "--gpus", "all", "--memory", args.memory_limit,
+        "--memory-swap", args.memory_limit, "--shm-size", "8g", "--cpus", "12", "--restart", "no",
         "-p", f"127.0.0.1:{args.port}:{args.port}", "-v", f"{model_dir}:/models/h3:ro",
         "-v", f"{cache}:/root/.cache", "-e", "HF_HUB_OFFLINE=1", "-e", "TRANSFORMERS_OFFLINE=1",
         "--entrypoint", "sglang", IMAGE, "serve", "--model-path", "/models/h3",
@@ -375,6 +375,7 @@ def main():
     parser.add_argument("--root", type=Path, default=Path(os.getenv("MINIMAX_H3_IMAGE_ROOT", str(Path.home() / ".local/share/minimax-h3-image"))), help="模型和运行环境根目录")
     parser.add_argument("--port", type=int, default=int(os.getenv("MINIMAX_H3_IMAGE_PORT", "30000")), help="本机 API 端口")
     parser.add_argument("--workers", type=int, default=16, help="权重文件并行下载数")
+    parser.add_argument("--memory-limit", default=os.getenv("MINIMAX_H3_IMAGE_MEMORY_LIMIT", "80g"), help="容器内存与 swap 上限，例如 80g")
     parser.add_argument("--registry-range", action="store_true", help="Docker 拉取停滞时，续传并按官方摘要导入 ARM64 基础镜像")
     args = parser.parse_args()
     args.root = args.root.expanduser().resolve()

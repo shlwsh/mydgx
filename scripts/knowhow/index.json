@@ -4,6 +4,18 @@
   "description": "本仓库可复用技巧索引。开工前先 search，命中后读现行文档、优先用脚本；索引命令：python3 scripts/knowhow/knowhow.py search <关键词>",
   "entries": [
     {
+      "id": "qwen3-tts-litellm-lan",
+      "title": "Qwen3-TTS 1.7B-CustomVoice 本机部署与 LiteLLM 局域网接入",
+      "category": "gateway",
+      "triggers": ["Qwen3-TTS", "TTS", "语音合成", "音频", "配音", "LiteLLM", "30010", "30011", "audio/speech"],
+      "summary": "cube-0137 使用独立 venv 与 systemd --user 部署 Qwen3-TTS-12Hz-1.7B-CustomVoice（OpenAI 兼容 /v1/audio/speech，支持 9 音色、instruct 语气控制、ffmpeg 多格式转码）；经仅放行 cube-f22b 的 nginx 反代（192.168.100.11:30011）接入 LiteLLM HTTP :4000（模型 qwen3-tts，专用虚拟 key）。minimax-h3-image 容器内存限制调至 80g 后，qwen3-tts 已切回 cuda:0 bfloat16 与其双模型 GPU 共存运行（6.66s 音频耗时 11.42s）。",
+      "doc": "docs-md/gateway/Qwen3-TTS_LiteLLM局域网接入手册_v1.0_20261230.md",
+      "scripts": ["scripts/qwen3_tts_server.py", "scripts/qwen3_tts_gateway.py"],
+      "usage": "python3 scripts/qwen3_tts_gateway.py status；systemctl --user status qwen3-tts.service",
+      "updated": "2026-12-30",
+      "verified_on": ["cube-0137", "cube-f22b"]
+    },
+    {
       "id": "minimax-h3-image-litellm-lan",
       "title": "MiniMax H3-Image 接入 LiteLLM 局域网文生图与编辑",
       "category": "gateway",
