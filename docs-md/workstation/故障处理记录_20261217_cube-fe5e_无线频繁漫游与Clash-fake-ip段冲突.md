@@ -286,11 +286,11 @@ nmcli -f STATE,CONNECTIVITY general status               # 期望 connected / fu
 - 脚本默认网卡 `wlP9s9`，可用 `--iface` 覆盖；dispatcher 钩子路径为 `/etc/NetworkManager/dispatcher.d/50-wifi-stabilize`。
 - Clash Verge 的当前 profile 与 merge 增强项 UID 各节点可能不同：先读 `profiles.yaml` 的 `current` 与对应 `option.merge`，不要照抄 `mcDRUveJkZLa`。
 - 不要直接改订阅正文；不要把 fake-ip 改回 `198.18/16`；不要手改 `/etc/resolv.conf`；不要为了消除问号关闭 NM 连通性检查。
-- RDP 断线问题仍遵循 `Node123远程桌面修复技巧手册_v1.2_20261216.md`：不得跑会改 `KillDisconnected` 的 `rdp_service_repair.py repair`；不要与本机 `xrdp` 同时启用 `gnome-remote-desktop`。
+- RDP 断线问题仍遵循 `Node123远程桌面修复技巧手册_v1.3_20261225.md`：不得跑会改 `KillDisconnected` 的 `rdp_service_repair.py repair`；不要与本机 `xrdp` 同时启用 `gnome-remote-desktop`。
 
 ## 五、相关文档
 
 - `docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_v4.4_20261217.md`（§4.8、§6 故障速查）
-- `docs-md/remote-desktop/Node123远程桌面修复技巧手册_v1.2_20261216.md`
+- `docs-md/remote-desktop/Node123远程桌面修复技巧手册_v1.3_20261225.md`
 - `docs-md/workstation/故障处理记录_20261208_cube-f22b_Chrome外网访问失败_云枢DNS与Clash冲突.md`
 - `scripts/fix_wifi_roam.py`、`scripts/脚本说明.md`

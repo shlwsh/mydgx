@@ -17,7 +17,7 @@
     python3 scripts/install_antigravity.py --app ide --tarball "$HOME/Downloads/Antigravity IDE (3).tar.gz"
     python3 scripts/install_antigravity.py --app app --tarball "$HOME/Downloads/Antigravity (2).tar.gz"
     python3 scripts/install_antigravity.py --app app --check
-详细说明见 `docs-md/workstation/Antigravity_安装与重装说明_v1.5_20261212.md`。
+详细说明见 `docs-md/workstation/Antigravity_安装与重装说明_v1.6_20261221.md`。
 """
 
 from __future__ import annotations
@@ -57,18 +57,18 @@ Type=Application
 Name=Antigravity IDE
 GenericName=Antigravity IDE
 Comment=Antigravity IDE - AI Code Editor
-Exec={prefix}/{binary} %F
+Exec={prefix}/{binary} %U
 Icon={icon}
 Terminal=false
 Categories=TextEditor;Development;IDE;
-MimeType=text/plain;inode/directory;
+MimeType=text/plain;inode/directory;x-scheme-handler/antigravity-ide;
 StartupNotify=true
 StartupWMClass={wmclass}
 Actions=new-empty-window;
 
 [Desktop Action new-empty-window]
 Name=New Empty Window
-Exec={prefix}/{binary} --new-window %F
+Exec={prefix}/{binary} --new-window %U
 Icon={icon}
 """
 
@@ -98,6 +98,7 @@ PROFILES: dict[str, dict] = {
         "wmclass": "Antigravity IDE",
         "version_kind": "product_json",
         "desktop_template": DESKTOP_IDE,
+        "url_scheme": "antigravity-ide",
     },
     "app": {
         "label": "Antigravity",
@@ -111,6 +112,7 @@ PROFILES: dict[str, dict] = {
         "wmclass": "antigravity",
         "version_kind": "version_file",
         "desktop_template": DESKTOP_APP,
+        "url_scheme": None,
     },
 }
 
@@ -246,6 +248,12 @@ def setup_desktop(prefix: Path, profile: dict) -> None:
     )
     desktop.chmod(0o644)
     run("update-desktop-database ~/.local/share/applications/ >/dev/null 2>&1 || true", check=False)
+    scheme = profile.get("url_scheme")
+    if scheme:
+        # 浏览器 OAuth 回调（如 antigravity-ide://oauth-success）需要 xdg 协议处理者
+        run(["xdg-mime", "default", desktop.name, f"x-scheme-handler/{scheme}"], check=False)
+        handler = run(["xdg-mime", "query", "default", f"x-scheme-handler/{scheme}"], check=False)
+        logger.info("URL 协议处理：x-scheme-handler/%s → %s", scheme, handler or "未注册")
     logger.info("桌面快捷方式已更新：%s", desktop)
 
 
@@ -259,9 +267,16 @@ def check(profile: dict) -> bool:
     desktop = profile["desktop"]
     icon = profile["icon"]
     icon_file = ICON_THEME_DIR / "512x512/apps" / f"{icon}.png"
-    ok = binary.is_file() and stat == "root:root:4755" and link_ok and desktop.is_file() and icon_file.is_file()
+    scheme = profile.get("url_scheme")
+    scheme_ok = True
+    handler = ""
+    if scheme:
+        handler = run(["xdg-mime", "query", "default", f"x-scheme-handler/{scheme}"], check=False).strip()
+        scheme_ok = handler == desktop.name
+    ok = binary.is_file() and stat == "root:root:4755" and link_ok and desktop.is_file() and icon_file.is_file() and scheme_ok
+    scheme_desc = f"，协议 {scheme} {handler or '未注册'}" if scheme else ""
     logger.info(
-        "%s 检查：版本 %s，sandbox %s，主程序 %s，命令入口 %s，桌面项 %s，图标 %s → %s",
+        "%s 检查：版本 %s，sandbox %s，主程序 %s，命令入口 %s，桌面项 %s，图标 %s%s → %s",
         profile["label"],
         version_text(prefix, profile),
         stat,
@@ -269,6 +284,7 @@ def check(profile: dict) -> bool:
         "正常" if link_ok else "异常",
         "存在" if desktop.is_file() else "缺失",
         "存在" if icon_file.is_file() else "缺失",
+        scheme_desc,
         "✅ 正常" if ok else "⚠️ 不完整",
     )
     return ok
