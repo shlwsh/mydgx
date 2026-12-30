@@ -121,6 +121,32 @@
       ]
     },
     {
+      "id": "mp4-player-vlc",
+      "title": "本机 MP4 播放器（VLC）安装与默认关联",
+      "category": "workstation",
+      "triggers": [
+        "mp4",
+        "MP4播放器",
+        "视频播放器",
+        "VLC",
+        "totem",
+        "视频打不开",
+        "video/mp4",
+        "xdg-mime",
+        "install_mp4_player.py"
+      ],
+      "summary": "本机 totem 缺 H.264 解码插件；用 scripts/workstation/install_mp4_player.py apply 安装 VLC 3.0.20 并把 video/mp4 默认关联切到 vlc.desktop，verify 用样本 MP4 做无界面解码测试；ESM 源 404 先 apt-get update（脚本自动重试）。",
+      "doc": "docs-md/workstation/本机MP4播放器VLC安装说明_v1.0_20261225.md",
+      "scripts": [
+        "scripts/workstation/install_mp4_player.py"
+      ],
+      "usage": "python3 scripts/workstation/install_mp4_player.py check；apply --dry-run/apply；verify；rollback --remove-package",
+      "updated": "2026-12-25",
+      "verified_on": [
+        "cube-fe5e"
+      ]
+    },
+    {
       "id": "desktop-launcher",
       "title": "桌面图标与启动器修复",
       "category": "workstation",
@@ -363,6 +389,10 @@
         "network-wireless-no-route-symbolic",
         "nmcli networking connectivity check",
         "scripts/fix_wifi_roam.py",
+        "profile 切换",
+        "全局 Merge",
+        "Script.js",
+        "url-test",
         "图标问号",
         "断网",
         "无线图标问号",
@@ -371,13 +401,14 @@
         "网络图标问号",
         "频繁断线"
       ],
-      "summary": "RDP 频繁断线但 xrdp 正常时查本机无线：NM 下发 bgscan=simple:30:-65:300 与 AP 802.11v BTM 驱动导致每 30s 切 AP、每次重启 DHCP；用 fix_wifi_roam.py apply 安装 dispatcher 钩子设 disable_btm=1 与 bgscan=simple:30:-85:86400。IPv4 fake-ip 198.18.x 不可达是 Clash fake-ip-range 未改到 198.20.0.0/16 与云枢/Docker 冲突；改当前 profile 的 merge 增强项与运行态，别手改 resolv.conf。无线图标问号是 NM 全局 Connectivity=limited 时 GNOME 的 no-route 图标，修好 fake-ip 后 nmcli networking connectivity check 恢复 full 即可。",
+      "summary": "RDP 频繁断线但 xrdp 正常时查本机无线：NM 下发 bgscan=simple:30:-65:300 与 AP 802.11v BTM 驱动导致每 30s 切 AP、每次重启 DHCP；用 fix_wifi_roam.py apply 安装 dispatcher 钩子设 disable_btm=1 与 bgscan=simple:30:-85:86400。IPv4 fake-ip 198.18.x 不可达是 Clash fake-ip-range 未改到 198.20.0.0/16 与云枢/Docker 冲突；必须写到全局 Merge.yaml + 全局 Script.js 兜底（同时同步当前 profile 的 merge），否则切换 profile 后会复发；别手改 resolv.conf。Script.js 同时把 url-test/fallback 的 interval 收紧到 300s、tolerance 到 100，避免死节点长期停留。无线图标问号是 NM 全局 Connectivity=limited 时 GNOME 的 no-route 图标，修好 fake-ip 后 nmcli networking connectivity check 恢复 full。",
       "doc": "docs-md/workstation/故障处理记录_20261217_cube-fe5e_无线频繁漫游与Clash-fake-ip段冲突.md",
       "scripts": [
-        "scripts/fix_wifi_roam.py"
+        "scripts/fix_wifi_roam.py",
+        "scripts/fix_nm_connectivity_icon.py"
       ],
-      "usage": "sudo .venv/bin/python scripts/fix_wifi_roam.py check；修复 apply；回滚 rollback。Clash fake-ip 修改与验证、无线图标问号核查见文档 §二",
-      "updated": "2026-12-17",
+      "usage": "sudo .venv/bin/python scripts/fix_wifi_roam.py check；修复 apply；回滚 rollback。无线图标问号：scripts/fix_nm_connectivity_icon.py check/apply（60s 自愈 timer）。Clash fake-ip 全局 Merge/Script 与验证见文档 §二",
+      "updated": "2026-12-24",
       "verified_on": [
         "cube-fe5e"
       ]

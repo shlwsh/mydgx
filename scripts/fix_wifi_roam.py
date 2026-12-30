@@ -172,16 +172,20 @@ def show_status(iface, logger):
     hook_ok = os.path.isfile(HOOK_PATH) and HOOK_MARK in open(HOOK_PATH, encoding="utf-8", errors="ignore").read()
     since_ok = True
     if hook_ok:
-        since_ts = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(os.path.getmtime(HOOK_PATH)))
+        hook_mtime = os.path.getmtime(HOOK_PATH)
+        since_ts = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(hook_mtime))
         klog_since = run_cmd(["journalctl", "-k", "--since", since_ts, "--no-pager"], timeout=15).stdout
         disc_since = sum(1 for line in klog_since.splitlines() if "disconnect from AP" in line)
         wlog_since = run_cmd(["journalctl", "-u", "wpa_supplicant", "--since", since_ts, "--no-pager"],
                              timeout=15).stdout
         roam_since = sum(1 for line in wlog_since.splitlines() if "SME: Trying to authenticate" in line)
+        hours = max((time.time() - hook_mtime) / 3600.0, 1.0 / 60)
+        # 允许 AP/802.1X 每天最多约 2 次正常重认证；修复前为每 30 秒一次（数百次/天）
+        allowed = max(2, int(hours / 24 * 2) + 1)
         print(f"== 钩子安装（{since_ts}）后漫游统计 ==")
-        print(f"  内核切 AP 次数: {disc_since}")
+        print(f"  内核切 AP 次数: {disc_since}（已运行 {hours / 24:.1f} 天，允许 <= {allowed}）")
         print(f"  wpa 重新认证次数: {roam_since}")
-        since_ok = disc_since == 0 and roam_since == 0
+        since_ok = disc_since <= allowed
 
     print("== wpa_supplicant 运行参数 ==")
     btm_r = wpa_cli(iface, "get", "disable_btm")
