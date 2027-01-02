@@ -209,18 +209,48 @@ u 4    # 修复后 FULL
   `LIMITED; check failed: (7) Couldn't connect to server`，所以 `nmcli -t -f GENERAL.IP4-CONNECTIVITY dev show wlP9s9`
   可能仍显示 `3 (limited)`。这是 TUN 代理环境的正常现象，**全局 `Connectivity` 为 `full` 时 GNOME 图标正常**，不影响实际联网。
 
-**自查与恢复命令**：
+**2026-12-22 复发与持久化自愈**：
+
+- 现象：本机运行 5 天未重启，12 月 22 日早顶部无线图标再次变为问号；`nmcli -f STATE,CONNECTIVITY general status` 为 `connected (site only) / limited`，`Connectivity` 为 `u 3`；但 Clash 配置仍为 `fake-ip-range: 198.20.0.0/16`，`curl` 探测返回 `204`。
+- 根因：Clash 核心/运行时重载导致 `Meta` TUN 设备重建（接口 `fe80` 地址变化、Clash 服务日志 `Staged a runtime generation`）；NetworkManager 将新 `Meta` 设备视为 `UNKNOWN`。本机环境下 `wlP9s9` 经 `SO_BINDDEVICE` 的逐设备直连探测始终为 `LIMITED`（公司网直连 HTTP 超时），全局 `Connectivity` 依赖非托管 `Meta` 的探测结果，而 NM 不会因 `Meta` 重建自动刷新，于是全局停在 `LIMITED`，GNOME 显示问号。
+- 临时恢复：执行一次 `nmcli networking connectivity check`，Debug 日志确认 `Meta` IPv4/IPv6 均为 `FULL; status header found`，全局回到 `full`，图标立即恢复（已截图核对）。
+- 持久修复：新增 `scripts/fix_nm_connectivity_icon.py`，安装 60 秒周期的 `nm-connectivity-guard.timer`，仅在全局 `Connectivity != full` 时执行一次 `nmcli networking connectivity check`，让 `Meta` 重建/代理重启后的图标问号在一分钟内自愈。
 
 ```bash
-nmcli -f STATE,CONNECTIVITY general status          # 期望 connected / full
+# 安装自愈守卫并立即重检（当前已安装）
+sudo .venv/bin/python scripts/fix_nm_connectivity_icon.py apply
+.venv/bin/python scripts/fix_nm_connectivity_icon.py check   # 期望 PASS
+
+# 手动排查/回滚
+nmcli -f STATE,CONNECTIVITY general status
 busctl get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager \
   org.freedesktop.NetworkManager Connectivity        # 期望 u 4
 curl -sS -m 5 -o /dev/null -w '%{http_code}\n' http://connectivity-check.ubuntu.com./  # 期望 204
-nmcli networking connectivity check                 # 若仍为 limited，修好网络后强制重检
+nmcli networking connectivity check                 # 修好网络后强制重检
+sudo .venv/bin/python scripts/fix_nm_connectivity_icon.py rollback
 ```
 
+> 排查坑位：临时开启 NM 调试日志 `nmcli general logging level DEBUG domains CONCHECK` 后，恢复要执行
+> `sudo nmcli general logging level INFO domains ALL`；若仍写 `domains CONCHECK`，NM 只保留 CONCHECK 域日志，
+> 其他状态变更日志会被抑制，后续难以追溯。
+>
 > 若 `nmcli networking connectivity check` 仍报 `limited`，先按 §二 检查 `fake-ip-range`、`ip rule` 与
 > `ip route show table 2022`，再检查 `curl` 的 204 响应；不要通过关闭 NetworkManager 连通性检查来“消除问号”。
+
+**2026-12-24 再次复发与根治（profile 切换导致 fake-ip 修复失效）**：
+
+- 现象：顶部无线图标再次变问号，同时 IPv4 直连站点超时；`getent ahostsv4 www.baidu.com` 又返回 `198.18.0.x`，`ip route get` 命中 linkdown 的 `br-c0ec086ac0fc`。
+- 根因：Clash Verge 当前 profile 已切换为 `REYDvia2MyST`（`ClashR` 订阅），而 12-17 的 fake-ip 修复只写在该 profile 专属的 `option.merge`（`mcDRUveJkZLa.yaml`，属于 `R5ZVBHZARFcJ`）；当前 profile 的 merge `mS85qGaLPWsJ.yaml` 为空，于是 `fake-ip-range` 回退为订阅默认的 `198.18.0.1/16`。另外订阅的 `自动选择` url-test 健康检查 `interval: 86400`、`tolerance: 300`，出口节点失效后最长要等 24 小时才重测，导致偶发 `git` TLS 握手失败。
+- 根治：把约束放到**全局增强项**，不再依赖某个 profile 的专属 merge：
+  - `profiles/Merge.yaml` 增加 `dns.fake-ip-range: 198.20.0.0/16`（全局 Merge，对当前及以后所有 profile 生效）；
+  - 当前 profile 的 `option.merge`（`mS85qGaLPWsJ.yaml`）同步增加同值；
+  - `profiles/Script.js` 全局兜底强制 `config.dns["fake-ip-range"] = "198.20.0.0/16"`，并把 `url-test` / `fallback` 组的 `interval` 收紧到 `300`、`url-test` 的 `tolerance` 收紧到 `100`（死节点最多 5 分钟被摘除，避免长时间卡在失效节点）。
+- 生效方式：重启 Clash Verge 应用（`clash-verge` 会按 Merge + Script 重新生成 `clash-verge.yaml` 并拉起核心）；本次重启后核对：
+  - `tun.inet4-address = 198.20.0.0/30`，`ip rule` / 路由表 2022 指向 `198.20.0.0/30`；
+  - `getent ahostsv4 www.baidu.com = 198.20.0.7`，`curl -4 --noproxy '*' https://www.baidu.com` 与 `https://www.google.com` 均返回 200；
+  - `git ls-remote origin HEAD` 连续成功，`自动选择` 组保留选中；
+  - TUN 重建后全局 `Connectivity` 短暂为 `limited`，执行 `nmcli networking connectivity check` 或等待 `nm-connectivity-guard.timer` 一分钟内恢复 `full`。
+- 关键教训：**改 fake-ip 不要只改单个 profile 的 merge**；必须落到全局 `Merge.yaml` + 全局 `Script.js` 兜底，并在切换 profile 后核对 `clash-verge.yaml` 的 `fake-ip-range`。备份文件后缀 `.bak.20261224` 可在 `~/.local/share/io.github.clash-verge-rev.clash-verge-rev/profiles/` 找到。
 
 ## 三、可复用经验
 
@@ -240,9 +270,9 @@ nmcli networking connectivity check                 # 若仍为 limited，修好
 | RDP 频繁卡顿 / 断线重连 | 无线频繁切 AP：NM `bgscan="simple:30:-65:300"` + AP 802.11v BTM（`disable_btm=0`），每次切 AP 重启 DHCP | `scripts/fix_wifi_roam.py apply`（dispatcher 钩子持久化 `disable_btm=1`、`bgscan="simple:30:-85:86400"`） |
 | 本机网络时断时续 | 同上 | 同上 |
 | IPv4 直连外网站点失败 | Clash `fake-ip-range: 198.18.0.1/16` 与云枢 `198.18/16` 及 linkdown Docker 网桥冲突，fake-ip 不可达 | 当前 profile 的 merge 增强项 + 运行态改为 `198.20.0.0/16`，重启 `verge-mihomo`，清 DNS 缓存 |
-| 顶部无线图标显示问号 | Clash fake-ip 冲突使 NM 连通性检查失败，全局状态长期停在 `limited`；GNOME 显示 `network-wireless-no-route-symbolic` | 修好 fake-ip 后执行 `nmcli networking connectivity check` 回到 `full`，图标自动刷新 |
+| 顶部无线图标显示问号 | Clash fake-ip 冲突或 Meta TUN 重建使 NM 全局 Connectivity 停在 `limited`；GNOME 显示 `network-wireless-no-route-symbolic` | 修复 fake-ip 后 `nmcli networking connectivity check` 回到 `full`；用 `scripts/fix_nm_connectivity_icon.py apply` 安装 60s 自愈 timer 防复发 |
 
-> 一句话总结：**三项症状、两个底层根因**（无线漫游、Clash fake-ip 冲突），问号是 fake-ip 冲突的下游表现；xrdp 服务端本身正常，未改任何 xrdp 配置。
+> 一句话总结：**三项症状、两个底层根因**（无线漫游、Clash fake-ip 冲突），问号是 fake-ip 冲突/TUN 重建的下游表现；xrdp 服务端本身正常，未改任何 xrdp 配置。
 
 ### 4.2 标准修复顺序（先只读、后处置、再验收）
 
@@ -256,7 +286,7 @@ ss -tin state established '( sport = :3389 )' | head -5
 # 2) 无线漫游查找与止血
 sudo .venv/bin/python scripts/fix_wifi_roam.py check      # 看 24h 切 AP 次数、bgscan、disable_btm
 sudo .venv/bin/python scripts/fix_wifi_roam.py apply      # 安装 dispatcher 钩子并立即生效
-sudo .venv/bin/python scripts/fix_wifi_roam.py check      # 期望 PASS，钩子安装后切 AP / 重新认证为 0
+sudo .venv/bin/python scripts/fix_wifi_roam.py check      # 期望 PASS，切 AP 次数在阈值内（约每天 <=2 次正常重认证）
 
 # 3) 核对并修复 Clash fake-ip 冲突
 nmcli -f STATE,CONNECTIVITY general status
@@ -269,6 +299,10 @@ curl -4 --noproxy '*' -sS -m 5 -o /dev/null -w '%{http_code}\n' https://www.baid
 curl -sS -m 5 -o /dev/null -w '%{http_code}\n' http://connectivity-check.ubuntu.com./   # 期望 204
 nmcli networking connectivity check                      # 期望 full
 nmcli -f STATE,CONNECTIVITY general status               # 期望 connected / full
+
+# 5) 安装 60s 连通性自愈守卫，避免 Clash TUN 重建后图标再次问号
+sudo .venv/bin/python scripts/fix_nm_connectivity_icon.py apply
+.venv/bin/python scripts/fix_nm_connectivity_icon.py check   # 期望 PASS
 ```
 
 ### 4.3 验收门禁
@@ -278,19 +312,21 @@ nmcli -f STATE,CONNECTIVITY general status               # 期望 connected / fu
 - RDP 会话保持 `ESTAB`，修复后 `ss -tin` 不再出现新的重传增长，`/var/log/xrdp.log` 无新的断线错误；
 - `dig` / `getent ahostsv4` 返回 `198.20.x.x`，`curl -4 --noproxy '*'` 国内外站点均能返回 200；
 - `nmcli -f STATE,CONNECTIVITY general status` 为 `connected / full`；顶部栏无线图标为正常信号格；
+- `fix_nm_connectivity_icon.py check` 返回 `PASS`，`nm-connectivity-guard.timer` 为 `active/enabled`（60 秒周期仅在非 full 时重检）；
 - 重启后无需手工操作：dispatcher 钩子随 `wlP9s9` 的 `up` 事件自动下发无线参数；
-- Clash 重启后若图标再次短暂变问号，先确认 `fake-ip` 与 `ip rule`，再执行 `nmcli networking connectivity check` 刷新。
+- Clash 重启/TUN 重建后若图标短暂变问号，守卫 timer 一分钟内自动重检恢复；仍异常则先确认 `fake-ip` 与 `ip rule`，再手动 `nmcli networking connectivity check`。
 
 ### 4.4 迁移到其他节点时的注意点
 
 - 脚本默认网卡 `wlP9s9`，可用 `--iface` 覆盖；dispatcher 钩子路径为 `/etc/NetworkManager/dispatcher.d/50-wifi-stabilize`。
 - Clash Verge 的当前 profile 与 merge 增强项 UID 各节点可能不同：先读 `profiles.yaml` 的 `current` 与对应 `option.merge`，不要照抄 `mcDRUveJkZLa`。
 - 不要直接改订阅正文；不要把 fake-ip 改回 `198.18/16`；不要手改 `/etc/resolv.conf`；不要为了消除问号关闭 NM 连通性检查。
-- RDP 断线问题仍遵循 `Node123远程桌面修复技巧手册_v1.2_20261216.md`：不得跑会改 `KillDisconnected` 的 `rdp_service_repair.py repair`；不要与本机 `xrdp` 同时启用 `gnome-remote-desktop`。
+- 问号自愈守卫文件：`/usr/local/bin/nm-connectivity-guard.py`、`/etc/systemd/system/nm-connectivity-guard.service`、`/etc/systemd/system/nm-connectivity-guard.timer`；由 `scripts/fix_nm_connectivity_icon.py apply/rollback` 管理。
+- RDP 断线问题仍遵循 `Node123远程桌面修复技巧手册_v1.3_20261225.md`：不得跑会改 `KillDisconnected` 的 `rdp_service_repair.py repair`；不要与本机 `xrdp` 同时启用 `gnome-remote-desktop`。
 
 ## 五、相关文档
 
 - `docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_v4.4_20261217.md`（§4.8、§6 故障速查）
-- `docs-md/remote-desktop/Node123远程桌面修复技巧手册_v1.2_20261216.md`
+- `docs-md/remote-desktop/Node123远程桌面修复技巧手册_v1.3_20261225.md`
 - `docs-md/workstation/故障处理记录_20261208_cube-f22b_Chrome外网访问失败_云枢DNS与Clash冲突_v1.1_20261222.md`
-- `scripts/fix_wifi_roam.py`、`scripts/脚本说明.md`
+- `scripts/fix_wifi_roam.py`、`scripts/fix_nm_connectivity_icon.py`、`scripts/脚本说明.md`

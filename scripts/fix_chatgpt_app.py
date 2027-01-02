@@ -4,10 +4,11 @@
 scripts/fix_chatgpt_app.py - ChatGPT/Codex 桌面应用启动修复工具
 
 背景：
-    本机桌面应用通过 Clash(http://127.0.0.1:7890) 代理访问外网，但
-    GNOME 系统代理长期处于 none，导致 Electron(Chromium) 网络栈绕过
-    代理直连 DNS，出现 ERR_NAME_NOT_RESOLVED，应用白屏/卡死。另有一次
-    异常退出后残留 Chromium 单实例锁，后续启动会被误判为“已有实例”。
+    本机桌面应用通过 Clash Verge 的本地 HTTP 代理（默认 7897，旧版
+    FlClash 为 7890）访问外网，但 GNOME 系统代理长期处于 none，导致
+    Electron(Chromium) 网络栈绕过代理直连 DNS，出现
+    ERR_NAME_NOT_RESOLVED，应用白屏/卡死。另有一次异常退出后残留
+    Chromium 单实例锁，后续启动会被误判为“已有实例”。
 
 功能：
     1. 将 GNOME 系统代理设置为可用的本地 HTTP 代理（供 Electron 使用）；
@@ -30,8 +31,11 @@ import subprocess
 import sys
 
 APP_BIN = os.getenv("CHATGPT_BIN", "/usr/lib/chatgpt/ChatGPT")
-DEFAULT_PROXY = os.getenv("CHATGPT_PROXY", "http://127.0.0.1:7890")
 DEFAULT_LAUNCH_LOG = os.path.expanduser("~/.cache/chatgpt-launch.log")
+
+# 本机 Clash 代理端口：7897 为 Clash Verge 默认，7890 为旧版 FlClash/Clash
+PROXY_CANDIDATES = ("http://127.0.0.1:7897", "http://127.0.0.1:7890")
+DEFAULT_PROXY = os.getenv("CHATGPT_PROXY", "").strip()
 
 IGNORE_HOSTS = (
     "['localhost','127.0.0.1','192.168.0.0/16','10.0.0.0/8',"
@@ -91,6 +95,17 @@ def proxy_reachable(host, port, timeout=3.0):
             return True
     except OSError:
         return False
+
+
+def default_proxy():
+    """优先 CHATGPT_PROXY 环境变量，其次探测本机 Clash 常见端口。"""
+    if DEFAULT_PROXY:
+        return DEFAULT_PROXY
+    for candidate in PROXY_CANDIDATES:
+        host, port = parse_proxy(candidate)
+        if proxy_reachable(host, port):
+            return candidate
+    return PROXY_CANDIDATES[0]
 
 
 def apply_proxy(proxy_url):
@@ -243,6 +258,7 @@ def do_check(proxy_url):
 
 
 def main():
+    proxy_default = default_proxy()
     parser = argparse.ArgumentParser(
         description="修复 ChatGPT/Codex 桌面应用的白屏、卡死与启动失败问题"
     )
@@ -255,8 +271,8 @@ def main():
     )
     parser.add_argument(
         "--proxy",
-        default=DEFAULT_PROXY,
-        help="本地 HTTP 代理地址，默认 %s" % DEFAULT_PROXY,
+        default=proxy_default,
+        help="本地 HTTP 代理地址，默认 %s" % proxy_default,
     )
     parser.add_argument(
         "--launch-log",

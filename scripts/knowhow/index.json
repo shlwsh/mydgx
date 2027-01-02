@@ -1,8 +1,58 @@
 {
   "version": 1,
-  "updated": "2026-12-22",
+  "updated": "2026-12-30",
   "description": "本仓库可复用技巧索引。开工前先 search，命中后读现行文档、优先用脚本；索引命令：python3 scripts/knowhow/knowhow.py search <关键词>",
   "entries": [
+    {
+      "id": "qwen3-tts-litellm-lan",
+      "title": "Qwen3-TTS 1.7B-CustomVoice 本机部署与 LiteLLM 局域网接入",
+      "category": "gateway",
+      "triggers": ["Qwen3-TTS", "TTS", "语音合成", "音频", "配音", "LiteLLM", "30010", "30011", "audio/speech"],
+      "summary": "cube-0137 使用独立 venv 与 systemd --user 部署 Qwen3-TTS-12Hz-1.7B-CustomVoice（OpenAI 兼容 /v1/audio/speech，支持 9 音色、instruct 语气控制、ffmpeg 多格式转码）；经仅放行 cube-f22b 的 nginx 反代（192.168.100.11:30011）接入 LiteLLM HTTP :4000（模型 qwen3-tts，专用虚拟 key）。minimax-h3-image 容器内存限制调至 80g 后，qwen3-tts 已切回 cuda:0 bfloat16 与其双模型 GPU 共存运行（6.66s 音频耗时 11.42s）。",
+      "doc": "docs-md/gateway/Qwen3-TTS_LiteLLM局域网接入手册_v1.0_20261230.md",
+      "scripts": ["scripts/qwen3_tts_server.py", "scripts/qwen3_tts_gateway.py"],
+      "usage": "python3 scripts/qwen3_tts_gateway.py status；systemctl --user status qwen3-tts.service",
+      "updated": "2026-12-30",
+      "verified_on": ["cube-0137", "cube-f22b"]
+    },
+    {
+      "id": "minimax-h3-image-litellm-lan",
+      "title": "MiniMax H3-Image 接入 LiteLLM 局域网文生图与编辑",
+      "category": "gateway",
+      "triggers": ["MiniMax H3-Image", "LiteLLM", "文生图", "图片编辑", "图像网关", "5433", "Base64"],
+      "summary": "LiteLLM HTTP :4000，模型 minimax-h3-image；本机模型通过仅放行网关地址的 nginx 直连反代接入。LiteLLM 1.98.0 默认 GPT Images 映射会丢 response_format，单模型配置 base_model=dall-e-2 保留 b64_json。原 PostgreSQL 16 LiteLLM 数据库在 5433，HTTP 启动依赖该集群；带模型虚拟密钥的两种图像请求均已通过局域网验收。",
+      "doc": "docs-md/gateway/MiniMax-H3-Image_LiteLLM局域网接入手册_v1.0_20261230.md",
+      "scripts": ["scripts/minimax_h3_image_gateway.py"],
+      "usage": "python3 scripts/minimax_h3_image_gateway.py apply --listen-ip <直连本机地址> --gateway-ip <网关直连地址> --dry-run；通过后执行 apply",
+      "updated": "2026-12-30",
+      "verified_on": ["cube-0137", "cube-f22b"]
+    },
+    {
+      "id": "minimax-h3-image-spark-assessment",
+      "title": "MiniMax-H3-Image 单 GB10 MXFP8 部署与统一内存占用分析",
+      "category": "inference",
+      "triggers": [
+        "MiniMax",
+        "H3-Image",
+        "文生图",
+        "图像生成",
+        "图片编辑",
+        "ComfyUI",
+        "MXFP8",
+        "统一内存",
+        "内存占用",
+        "Chinese Decision"
+      ],
+      "summary": "cube-0137 停 Qwen4 Ollama 和 Chinese Decision 后可用统一内存从 50 增至 105 GiB。ModelScope 与 HF 核对 57 个文件共 135.38 GB，续传后逐文件校验，SGLang 对 DiT 和文本编码器在线 MXFP8 量化。DiT 使用 FP8 attention；文本编码器使用 torch_cudnn_sdpa；API 监听 127.0.0.1:30000，默认容器内存上限 80g。严禁对运行中的 NVIDIA GPU 容器执行 docker update（会破坏 cgroup v2 设备权限，导致后续 Triton load_binary / cuDNN 报 CUDA_ERROR_NOT_PERMITTED）；改资源限制必须重建或立即 docker restart；已配 minimax-h3-image-watchdog.timer 自动守护 Scheduler 退出。",
+      "doc": "docs-md/inference/MiniMax-H3-Image单机部署与运维说明_v1.1_20261230.md",
+      "scripts": [
+        "scripts/minimax_h3_image_serve.py",
+        "scripts/minimax_h3_image_watchdog.py"
+      ],
+      "usage": "python3 scripts/minimax_h3_image_serve.py deploy --workers 28 --registry-range；python3 scripts/minimax_h3_image_serve.py status；python3 scripts/minimax_h3_image_serve.py smoke",
+      "updated": "2026-12-30",
+      "verified_on": ["cube-0137"]
+    },
     {
       "id": "docs-management",
       "title": "项目文档管理（索引 / 创建 / 更新 / 归档）",
@@ -84,6 +134,32 @@
       ]
     },
     {
+      "id": "mp4-player-vlc",
+      "title": "本机 MP4 播放器（VLC）安装与默认关联",
+      "category": "workstation",
+      "triggers": [
+        "mp4",
+        "MP4播放器",
+        "视频播放器",
+        "VLC",
+        "totem",
+        "视频打不开",
+        "video/mp4",
+        "xdg-mime",
+        "install_mp4_player.py"
+      ],
+      "summary": "本机 totem 缺 H.264 解码插件；用 scripts/workstation/install_mp4_player.py apply 安装 VLC 3.0.20 并把 video/mp4 默认关联切到 vlc.desktop，verify 用样本 MP4 做无界面解码测试；ESM 源 404 先 apt-get update（脚本自动重试）。",
+      "doc": "docs-md/workstation/本机MP4播放器VLC安装说明_v1.0_20261225.md",
+      "scripts": [
+        "scripts/workstation/install_mp4_player.py"
+      ],
+      "usage": "python3 scripts/workstation/install_mp4_player.py check；apply --dry-run/apply；verify；rollback --remove-package",
+      "updated": "2026-12-25",
+      "verified_on": [
+        "cube-fe5e"
+      ]
+    },
+    {
       "id": "desktop-launcher",
       "title": "桌面图标与启动器修复",
       "category": "workstation",
@@ -137,24 +213,32 @@
     },
     {
       "id": "antigravity-install",
-      "title": "Antigravity 安装与重装",
+      "title": "Antigravity 安装、重装与 OAuth 协议回调",
       "category": "workstation",
       "triggers": [
         "Antigravity",
-        "安装",
-        "重装",
+        "OAuth",
+        "antigravity-ide://",
+        "oauth-success",
+        "x-scheme-handler",
+        "xdg-mime",
+        "协议回调",
+        "启动器",
         "图标",
-        "启动器"
+        "安装",
+        "无可用应用",
+        "重装"
       ],
-      "summary": "安装脚本 scripts/install_antigravity.py（仅标准库，无 .venv 时直接 python3）；图标母版在 scripts/assets/。桌面应用 version 文件常驻 44.9.1，判断新包看 app.asar 哈希；下载名带序号时用 --tarball 显式指定。第三方 Antigravity Tools 走 deb，用 apt-get install ./xxx.deb 装，数据在 ~/.antigravity_tools。",
-      "doc": "docs-md/workstation/Antigravity_安装与重装说明_v1.5_20261212.md",
+      "summary": "安装脚本 scripts/install_antigravity.py（仅标准库，无 .venv 时直接 python3）；图标母版在 scripts/assets/。桌面应用 version 文件常驻 44.9.1，判断新包看 app.asar 哈希；下载名带序号时用 --tarball 显式指定。第三方 Antigravity Tools 走 deb，用 apt-get install ./xxx.deb 装，数据在 ~/.antigravity_tools。IDE 浏览器 OAuth 回调 antigravity-ide://oauth-success 报无可用应用：桌面项需 Exec %U + MimeType x-scheme-handler/antigravity-ide 并 xdg-mime default 注册，--icons-only 可一键修复。",
+      "doc": "docs-md/workstation/Antigravity_安装与重装说明_v1.6_20261221.md",
       "scripts": [
         "scripts/install_antigravity.py",
         "scripts/desktop_common.py"
       ],
-      "usage": "python3 scripts/install_antigravity.py -h",
-      "updated": "2026-12-12",
+      "usage": "python3 scripts/install_antigravity.py -h；--check；--app ide --icons-only 修复桌面项与 OAuth 协议注册",
+      "updated": "2026-12-21",
       "verified_on": [
+        "cube-0137",
         "cube-f22b",
         "cube-fe5e"
       ]
@@ -292,8 +376,8 @@
         "黑屏",
         "卡住"
       ],
-      "summary": "按修复技巧手册 §〇：只读诊断 → terminate-session 清 X11 → mask gnome-remote-desktop → 重启 xrdp；验证用 rdp_connect --check 与 verify_xrdp_real_login；禁止 repair 改 KillDisconnected。",
-      "doc": "docs-md/remote-desktop/Node123远程桌面修复技巧手册_v1.2_20261216.md",
+      "summary": "按修复技巧手册 §〇：只读诊断 → terminate-session 清 X11 → mask gnome-remote-desktop → 重启 xrdp；禁止 repair 改 KillDisconnected。有活跃 RDP 连接时不要跑 verify_xrdp_real_login.py（会强制结束当前用户全部 gnome-session/gnome-shell/Xorg），改用 rdp_connect --check、loginctl、ss 与 xrdp-sesman.log 只读验收。",
+      "doc": "docs-md/remote-desktop/Node123远程桌面修复技巧手册_v1.3_20261225.md",
       "scripts": [
         "scripts/rdp_session_reset.py",
         "scripts/rdp_service_repair.py",
@@ -301,7 +385,7 @@
         "scripts/rdp_connect.py"
       ],
       "usage": "python3 scripts/knowhow/knowhow.py show rdp-residual-session；按现行文档 §〇 执行",
-      "updated": "2026-12-16",
+      "updated": "2026-12-25",
       "verified_on": [
         "cube-fe5e"
       ]
@@ -328,6 +412,10 @@
         "network-wireless-no-route-symbolic",
         "nmcli networking connectivity check",
         "scripts/fix_wifi_roam.py",
+        "profile 切换",
+        "全局 Merge",
+        "Script.js",
+        "url-test",
         "图标问号",
         "断网",
         "无线图标问号",
@@ -336,13 +424,14 @@
         "网络图标问号",
         "频繁断线"
       ],
-      "summary": "RDP 频繁断线但 xrdp 正常时查本机无线：NM 下发 bgscan=simple:30:-65:300 与 AP 802.11v BTM 驱动导致每 30s 切 AP、每次重启 DHCP；用 fix_wifi_roam.py apply 安装 dispatcher 钩子设 disable_btm=1 与 bgscan=simple:30:-85:86400。IPv4 fake-ip 198.18.x 不可达是 Clash fake-ip-range 未改到 198.20.0.0/16 与云枢/Docker 冲突；改当前 profile 的 merge 增强项与运行态，别手改 resolv.conf。无线图标问号是 NM 全局 Connectivity=limited 时 GNOME 的 no-route 图标，修好 fake-ip 后 nmcli networking connectivity check 恢复 full 即可。",
+      "summary": "RDP 频繁断线但 xrdp 正常时查本机无线：NM 下发 bgscan=simple:30:-65:300 与 AP 802.11v BTM 驱动导致每 30s 切 AP、每次重启 DHCP；用 fix_wifi_roam.py apply 安装 dispatcher 钩子设 disable_btm=1 与 bgscan=simple:30:-85:86400。IPv4 fake-ip 198.18.x 不可达是 Clash fake-ip-range 未改到 198.20.0.0/16 与云枢/Docker 冲突；必须写到全局 Merge.yaml + 全局 Script.js 兜底（同时同步当前 profile 的 merge），否则切换 profile 后会复发；别手改 resolv.conf。Script.js 同时把 url-test/fallback 的 interval 收紧到 300s、tolerance 到 100，避免死节点长期停留。无线图标问号是 NM 全局 Connectivity=limited 时 GNOME 的 no-route 图标，修好 fake-ip 后 nmcli networking connectivity check 恢复 full。",
       "doc": "docs-md/workstation/故障处理记录_20261217_cube-fe5e_无线频繁漫游与Clash-fake-ip段冲突.md",
       "scripts": [
-        "scripts/fix_wifi_roam.py"
+        "scripts/fix_wifi_roam.py",
+        "scripts/fix_nm_connectivity_icon.py"
       ],
-      "usage": "sudo .venv/bin/python scripts/fix_wifi_roam.py check；修复 apply；回滚 rollback。Clash fake-ip 修改与验证、无线图标问号核查见文档 §二",
-      "updated": "2026-12-17",
+      "usage": "sudo .venv/bin/python scripts/fix_wifi_roam.py check；修复 apply；回滚 rollback。无线图标问号：scripts/fix_nm_connectivity_icon.py check/apply（60s 自愈 timer）。Clash fake-ip 全局 Merge/Script 与验证见文档 §二",
+      "updated": "2026-12-24",
       "verified_on": [
         "cube-fe5e"
       ]
@@ -713,6 +802,64 @@
       "scripts": [],
       "usage": "google-chrome-stable --ignore-gpu-blocklist；桌面项 Exec 追加 --ignore-gpu-blocklist；kill -TERM Chrome 主进程后 nohup google-chrome-stable --ignore-gpu-blocklist --restore-last-session &",
       "updated": "2026-12-20",
+      "verified_on": [
+        "cube-0137"
+      ]
+    },
+    {
+      "id": "orca-ide-install",
+      "title": "Orca 多 Agent IDE（orca-ide）安装与接入",
+      "category": "workstation",
+      "triggers": [
+        "Orca",
+        "orca",
+        "orca-ide",
+        "多Agent",
+        "多 Agent",
+        "AI IDE",
+        "IDE",
+        "stablyai",
+        "统一管理",
+        "OpenCode",
+        "Antigravity",
+        "Hermes",
+        "worktree"
+      ],
+      "summary": "Orca IDE 是 stablyai/orca 的桌面多 Agent 编排工具，Linux 包名与命令均为 orca-ide，不要与 /usr/bin/orca 屏幕阅读器混淆。本机 cube-0137 装的是 arm64 deb 1.4.316；apt 索引为空会缺 xdotool/xclip，先 apt-get update。启动用 orca-ide open（XRDP 为 DISPLAY=:10），orca-ide status 看 runtime，agent installed --json 看已识别 Agent（本机 OpenCode/OpenCode 2/Hermes/Antigravity）。默认权限会跳过 Agent 确认，必要时改 Manual。",
+      "doc": "docs-md/workstation/Orca多Agent-IDE安装与接入说明_v1.0_20261221.md",
+      "scripts": [
+        "scripts/workstation/install_orca_ide.py"
+      ],
+      "usage": "python3 scripts/workstation/install_orca_ide.py check；python3 scripts/workstation/install_orca_ide.py install --dry-run；DISPLAY=:10 python3 scripts/workstation/install_orca_ide.py launch",
+      "updated": "2026-12-21",
+      "verified_on": [
+        "cube-0137"
+      ]
+    },
+    {
+      "id": "clash-verge-no-ui",
+      "title": "Clash Verge 打开后没有主界面（WebKit 渲染进程缺失）",
+      "category": "workstation",
+      "triggers": [
+        "Clash Verge",
+        "clash-verge",
+        "ClashVerge",
+        "没有主界面",
+        "无主界面",
+        "主界面不显示",
+        "白屏",
+        "黑屏",
+        "WebKitWebProcess",
+        "WebKit",
+        "托盘",
+        "窗口不显示",
+        "重启 GUI"
+      ],
+      "summary": "Clash Verge 进程在、托盘在、代理核心正常，但点击图标看不到界面时，先看进程树：正常应有 WebKitNetworkProcess + WebKitWebProcess，故障时后者已退出，窗口虽 IsViewable 但内容为空。kill -TERM 用户态 /usr/bin/clash-verge 后用 DISPLAY=:10.0 和 session D-Bus 环境重新拉起即可；不要动 root 的 clash-verge-service/核心，结束 GUI 后核心会短暂停止，新 GUI 会重新拉起。日志里的 v2.6.0 更新下载 minisign 报错是无关噪声。",
+      "doc": "docs-md/workstation/故障处理记录_20261222_cube-0137_ClashVerge主界面不显示.md",
+      "scripts": [],
+      "usage": "kill -TERM <clash-verge PID>；setsid nohup env DISPLAY=:10.0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 /usr/bin/clash-verge >/tmp/opencode/clash-verge-relaunch.log 2>&1 < /dev/null &",
+      "updated": "2026-12-22",
       "verified_on": [
         "cube-0137"
       ]
