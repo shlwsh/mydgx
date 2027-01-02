@@ -107,7 +107,7 @@ sudo .venv/bin/python scripts/fix_wifi_roam.py rollback
   - `ip route get 198.18.0.127` 命中 `dev br-c0ec086ac0fc ... linkdown`；
   - `curl -4 --noproxy '*' https://www.baidu.com` 3 秒后 `Couldn't connect to server`；
   - IPv6 `curl -6` 走 `2001:2::7d`（Clash Meta）可通，代理 `curl` 也正常，容易误判为“网络没问题”。
-- 该问题与 `docs-md/workstation/故障处理记录_20261208_cube-f22b_Chrome外网访问失败_云枢DNS与Clash冲突.md` 同源：Clash fake-ip 应避开云枢占用的 `198.18/16`、`198.19/16`。
+- 该问题与 `docs-md/workstation/故障处理记录_20261208_cube-f22b_Chrome外网访问失败_云枢DNS与Clash冲突_v1.1_20261222.md` 同源：Clash fake-ip 应避开云枢占用的 `198.18/16`、`198.19/16`。
 
 ### 2.2 处置
 
@@ -292,5 +292,5 @@ nmcli -f STATE,CONNECTIVITY general status               # 期望 connected / fu
 
 - `docs-md/remote-desktop/工作站远程桌面连接与运维使用手册_v4.4_20261217.md`（§4.8、§6 故障速查）
 - `docs-md/remote-desktop/Node123远程桌面修复技巧手册_v1.2_20261216.md`
-- `docs-md/workstation/故障处理记录_20261208_cube-f22b_Chrome外网访问失败_云枢DNS与Clash冲突.md`
+- `docs-md/workstation/故障处理记录_20261208_cube-f22b_Chrome外网访问失败_云枢DNS与Clash冲突_v1.1_20261222.md`
 - `scripts/fix_wifi_roam.py`、`scripts/脚本说明.md`

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-20",
+  "updated": "2026-12-22",
   "description": "本仓库可复用技巧索引。开工前先 search，命中后读现行文档、优先用脚本；索引命令：python3 scripts/knowhow/knowhow.py search <关键词>",
   "entries": [
     {
@@ -181,7 +181,7 @@
     },
     {
       "id": "chrome-external-dns",
-      "title": "Chrome 打不开 Google 等外网站点（云枢 DNS 与 Clash 冲突）",
+      "title": "Chrome 打不开外网站点 / 云枢主界面空白（云枢 DNS 与 Clash/Tailscale 冲突）",
       "category": "workstation",
       "triggers": [
         "Chrome",
@@ -190,20 +190,30 @@
         "Google",
         "DNS",
         "DNS 污染",
+        "DNS 环路",
         "resolv.conf",
         "云枢",
         "yunshu",
+        "云枢空白",
+        "云枢白屏",
+        "云枢主界面空白",
+        "主界面空白",
+        "白屏",
+        "Tailscale",
+        "tailscale",
+        "accept-dns",
+        "100.100.100.100",
         "DoH",
         "fake-ip",
         "198.18",
         "ERR_NAME_NOT_RESOLVED",
         "ERR_CONNECTION_CLOSED"
       ],
-      "summary": "云枢（yunshu）准入客户端把 /etc/resolv.conf 固定到它的 TUN 地址 10.251.1.1，该路径不返回 Clash fake-ip，而是真实且可能被污染的 IP；其 ia_fake_cidr=198.18.0.0/16 又与 Clash fake-ip 同段。2026-12-08 已把 Clash fake-ip 段改到 198.20.0.0/16（merge 配置 + runtime，重启核心）。手改 resolv.conf 会被云枢几秒内改回；curl 用 CONNECT 传域名由代理端解析，不能证明本机解析正常。",
-      "doc": "docs-md/workstation/故障处理记录_20261208_cube-f22b_Chrome外网访问失败_云枢DNS与Clash冲突.md",
+      "summary": "云枢（yunshu）准入客户端把 /etc/resolv.conf 固定到 TUN 地址 10.251.1.1；该路径不返回 Clash fake-ip 而是真实/可能污染 IP，其 ia_fake_cidr=198.18.0.0/16 又与 Clash fake-ip 同段，已改 Clash fake-ip 到 198.20.0.0/16。2026-12-22 新增：Tailscale accept-dns=true 注入 100.100.100.100，云枢 watcher 将其设为上游并与 Tailscale 回退的 10.251.1.1 形成 DNS 环路，导致云枢 API 超时、主界面空白；处置为 sudo tailscale set --accept-dns=false、/etc/resolv.conf 只留 nameserver 10.251.1.1、重启 yunshu-cross 主进程。curl 用 CONNECT 传域名由代理端解析，不能证明本机解析正常。",
+      "doc": "docs-md/workstation/故障处理记录_20261208_cube-f22b_Chrome外网访问失败_云枢DNS与Clash冲突_v1.1_20261222.md",
       "scripts": [],
       "usage": "",
-      "updated": "2026-12-08",
+      "updated": "2026-12-22",
       "verified_on": [
         "cube-f22b"
       ]
