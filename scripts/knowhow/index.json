@@ -43,10 +43,11 @@
         "内存占用",
         "Chinese Decision"
       ],
-      "summary": "cube-0137 停 Qwen4 Ollama 和 Chinese Decision 后可用统一内存从 50 增至 105 GiB。ModelScope 与 HF 核对 57 个文件共 135.38 GB，续传后逐文件校验，SGLang 对 DiT 和文本编码器在线 MXFP8 量化。DiT 使用 FP8 attention；默认 Torch SDPA 编辑时发生 CUDA 映射错误，文本编码器切换 cuDNN SDPA 后通过 2K、4K 文生图和单参考图编辑，API 监听 127.0.0.1:30000。",
+      "summary": "cube-0137 停 Qwen4 Ollama 和 Chinese Decision 后可用统一内存从 50 增至 105 GiB。ModelScope 与 HF 核对 57 个文件共 135.38 GB，续传后逐文件校验，SGLang 对 DiT 和文本编码器在线 MXFP8 量化。DiT 使用 FP8 attention；文本编码器使用 torch_cudnn_sdpa；API 监听 127.0.0.1:30000，默认容器内存上限 80g。严禁对运行中的 NVIDIA GPU 容器执行 docker update（会破坏 cgroup v2 设备权限，导致后续 Triton load_binary / cuDNN 报 CUDA_ERROR_NOT_PERMITTED）；改资源限制必须重建或立即 docker restart；已配 minimax-h3-image-watchdog.timer 自动守护 Scheduler 退出。",
       "doc": "docs-md/inference/MiniMax-H3-Image单机部署与运维说明_v1.1_20261230.md",
       "scripts": [
-        "scripts/minimax_h3_image_serve.py"
+        "scripts/minimax_h3_image_serve.py",
+        "scripts/minimax_h3_image_watchdog.py"
       ],
       "usage": "python3 scripts/minimax_h3_image_serve.py deploy --workers 28 --registry-range；python3 scripts/minimax_h3_image_serve.py status；python3 scripts/minimax_h3_image_serve.py smoke",
       "updated": "2026-12-30",

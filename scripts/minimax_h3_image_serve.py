@@ -290,8 +290,10 @@ def start(args):
         return
     cache = args.root / "runtime-cache"
     cache.mkdir(parents=True, exist_ok=True)
+    # 注意：禁止对运行中的 NVIDIA GPU 容器执行 docker update（会破坏 cgroup v2 GPU 设备权限，
+    # 导致后续 Triton load_binary / cuDNN 报 CUDA_ERROR_NOT_PERMITTED），因此直接创建时设定 restart 策略。
     run("docker", "run", "-d", "--name", CONTAINER, "--gpus", "all", "--memory", args.memory_limit,
-        "--memory-swap", args.memory_limit, "--shm-size", "8g", "--cpus", "12", "--restart", "no",
+        "--memory-swap", args.memory_limit, "--shm-size", "8g", "--cpus", "12", "--restart", "unless-stopped",
         "-p", f"127.0.0.1:{args.port}:{args.port}", "-v", f"{model_dir}:/models/h3:ro",
         "-v", f"{cache}:/root/.cache", "-e", "HF_HUB_OFFLINE=1", "-e", "TRANSFORMERS_OFFLINE=1",
         "--entrypoint", "sglang", IMAGE, "serve", "--model-path", "/models/h3",
@@ -338,7 +340,6 @@ def smoke(args):
     output = TEMP / "smoke.png"
     output.write_bytes(image)
     LOG.info("2K 文生图验收通过，耗时 %.2f 秒，输出 %s", time.monotonic() - started, output)
-    run("docker", "update", "--restart", "unless-stopped", CONTAINER)
 
 
 def deploy(args):
